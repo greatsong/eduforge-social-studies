@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 동네 타임머신 | 통합사회1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes slide-in { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .animate-slide-in { animation: slide-in 0.4s ease-out forwards; }
+  .era-btn { transition: all 0.3s ease; }
+  .era-btn:hover { transform: translateY(-2px); }
+  .era-btn.active { transform: scale(1.05); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+  .area-card { transition: all 0.3s ease; cursor: pointer; }
+  .area-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+  .area-card.active { ring: 3px; }
+  .gradient-text { background: linear-gradient(135deg, #F59E0B, #EF4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .timeline-line { position: relative; }
+  .timeline-line::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, #F59E0B, #EF4444); transform: translateX(-50%); }
+</style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-white to-orange-50 min-h-screen">
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-50 text-amber-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회1</span><span class="w-1 h-1 bg-amber-400 rounded-full"></span><span>(5) 생활공간과 사회</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">🏘️ <span class="gradient-text">우리 동네 타임머신</span></h1>
+    <p class="text-gray-500 text-lg">산업화·도시화는 우리 동네를 어떻게 바꾸었을까?</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">🕰️</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 50년 전 우리 동네는 어떤 모습이었을까?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        지금 <strong>고층 아파트</strong>가 늘어선 곳이 50년 전에는 <strong>논밭</strong>이었고,<br>
+        <strong>지하철역</strong> 자리에는 <strong>시골 정류장</strong>이 있었습니다.<br>
+        한국은 불과 <strong>한 세대</strong> 만에 농촌 사회에서 도시 사회로 완전히 바뀌었죠.
+      </p>
+      <p class="text-xl font-bold text-yellow-200">1960년 도시화율 28% → 2020년 92%</p>
+      <button onclick="showMain()" class="mt-4 px-6 py-3 bg-white text-orange-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        타임머신 탑승하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section id="main" class="hidden">
+    <!-- 시대 선택 타임라인 -->
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">⏰ 시대를 선택하세요</h3>
+      <div class="flex gap-2 overflow-x-auto pb-2" id="era-bar">
+        <button class="era-btn active px-4 py-2 bg-amber-500 text-white font-bold rounded-xl text-sm whitespace-nowrap shadow-md" onclick="setEra('1960')">🌾 1960년대</button>
+        <button class="era-btn px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm whitespace-nowrap" onclick="setEra('1980')">🏗️ 1980년대</button>
+        <button class="era-btn px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm whitespace-nowrap" onclick="setEra('2000')">🏙️ 2000년대</button>
+        <button class="era-btn px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm whitespace-nowrap" onclick="setEra('2020')">📱 현재</button>
+        <button class="era-btn px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm whitespace-nowrap" onclick="setEra('2040')">🚀 미래</button>
+      </div>
+    </div>
+
+    <!-- 공간 유형 선택 -->
+    <div class="grid md:grid-cols-4 gap-3 mb-6" id="area-grid">
+      <!-- JS renders -->
+    </div>
+
+    <!-- 정보 패널 -->
+    <div id="info-panel" class="bg-white rounded-2xl shadow-lg p-6 mb-6 min-h-[300px]">
+      <div class="text-center text-gray-400 mt-12">
+        <div class="text-5xl mb-3 animate-float">👆</div>
+        <p>시대와 공간 유형을 선택하면 그 시대의 모습을 볼 수 있습니다</p>
+      </div>
+    </div>
+
+    <!-- 비교 모드 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">📊 시대별 핵심 지표 변화</h3>
+      <div class="grid md:grid-cols-5 gap-2" id="stats-bar">
+        <!-- JS renders -->
+      </div>
+    </div>
+
+    <div class="text-center mt-6 mb-10">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-amber-500 to-red-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 생활공간의 변화 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 생활공간의 변화와 우리의 삶</h2>
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-amber-50 rounded-xl p-5 border border-amber-200 text-center">
+          <div class="text-3xl mb-2">🏗️</div>
+          <h4 class="font-bold text-amber-800 mb-1">산업화의 영향</h4>
+          <p class="text-sm text-gray-600">농업 → 공업·서비스업 전환, 직업 구조 변화, 경제 성장</p>
+        </div>
+        <div class="bg-orange-50 rounded-xl p-5 border border-orange-200 text-center">
+          <div class="text-3xl mb-2">🏙️</div>
+          <h4 class="font-bold text-orange-800 mb-1">도시화의 영향</h4>
+          <p class="text-sm text-gray-600">인구 밀집, 주거 형태 변화, 교통·인프라 확충, 문화 변화</p>
+        </div>
+        <div class="bg-red-50 rounded-xl p-5 border border-red-200 text-center">
+          <div class="text-3xl mb-2">⚠️</div>
+          <h4 class="font-bold text-red-800 mb-1">도시 문제</h4>
+          <p class="text-sm text-gray-600">주거비 상승, 교통 혼잡, 환경 오염, 공동체 약화</p>
+        </div>
+      </div>
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-5 border border-amber-200">
+        <h4 class="font-bold text-gray-800 mb-3">🚀 미래 생활공간의 과제</h4>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm">스마트시티: 기술로 도시 문제 해결</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm">지역 균형 발전: 수도권 집중 해소</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm">지속가능한 개발: 환경과 개발의 균형</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm">공동체 회복: 사회적 연대 강화</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 우리 동네의 과거·현재·미래</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">1. 우리 동네가 과거에 어떤 모습이었을지 상상해보세요</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-amber-400" placeholder="어른들에게 들은 이야기나 상상..."></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">2. 도시화로 인해 생긴 우리 동네의 문제점은?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-amber-400" placeholder="교통, 환경, 주거, 공동체 등..."></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">3. 30년 후 우리 동네가 어떻게 변했으면 좋겠나요?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-amber-400" placeholder="미래 동네의 이상적인 모습..."></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-amber-600 text-white font-bold rounded-xl hover:bg-amber-700">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사1-05-01] 산업화, 도시화로 인해 나타난 생활공간의 변화 양상을 조사한다.</p>
+    <p>[10통사1-05-02] 교통·통신의 발달에 따른 생활공간의 변화를 분석한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const areas = [
+  { id: 'housing', name: '주거', emoji: '🏠', color: 'amber' },
+  { id: 'transport', name: '교통', emoji: '🚗', color: 'blue' },
+  { id: 'economy', name: '경제활동', emoji: '💼', color: 'emerald' },
+  { id: 'community', name: '공동체', emoji: '👥', color: 'pink' }
+];
+
+const eraData = {
+  '1960': {
+    label: '1960년대', emoji: '🌾', stats: { urban: '28%', pop: '2,500만', transport: '우마차·기차', tech: '라디오' },
+    housing: { title: '초가집·기와집의 농촌 마을', items: ['논밭 사이 흩어진 마을', '초가지붕·흙벽 주택', '마을 공동 우물 사용', '화장실은 집 밖 (재래식)', '가족 3대가 한 집에 동거'], visual: '🌾🏡🌾🏡🌾' },
+    transport: { title: '걸어다니는 세상', items: ['주요 교통수단: 도보, 우마차', '서울↔부산 기차 12시간', '포장도로 거의 없음', '자전거가 고급 교통수단', '해외여행은 꿈도 못 꿈'], visual: '🚶🐴🚂' },
+    economy: { title: '논밭이 직장', items: ['인구 63%가 농림어업 종사', '자급자족 중심 경제', '장날(5일장)에만 물건 거래', '1인당 GDP 약 80달러', '초등 졸업이 평균 학력'], visual: '🌾👩‍🌾🐂' },
+    community: { title: '마을이 곧 가족', items: ['두레·품앗이로 농사 협력', '관혼상제를 마을 전체가 함께', '어른 공경, 공동체 규범 강함', '이웃 간 물물교환 활발', '마을 앞 정자나무가 사랑방'], visual: '👨‍👩‍👧‍👦🤝🏡' }
+  },
+  '1980': {
+    label: '1980년대', emoji: '🏗️', stats: { urban: '57%', pop: '3,800만', transport: '버스·승용차', tech: 'TV·전화' },
+    housing: { title: '아파트의 등장', items: ['대규모 아파트 단지 건설 시작', '강남 개발 본격화', '연탄 난방 → 중앙난방', '입식 부엌, 수세식 화장실', '새마을운동으로 농촌 지붕 개량'], visual: '🏗️🏢🏘️' },
+    transport: { title: '자동차 시대 개막', items: ['고속도로 건설 (경부고속도로 1970)', '서울 지하철 개통 (1974~)', '포니(현대) 국산 자동차 보급', '서울↔부산 고속버스 5시간', '해외여행 자유화 (1989)'], visual: '🚗🚇🛣️' },
+    economy: { title: '공장이 직장', items: ['경공업→중화학공업 전환', '제조업 노동자 급증', '수출 주도 경제 성장', '1인당 GDP 약 2,000달러', '대학 진학률 급상승'], visual: '🏭👷💰' },
+    community: { title: '아파트 이웃', items: ['이촌향도(도시 이주) 가속화', '핵가족화 진행', '아파트 이웃 관계 형성', '반상회·부녀회 중심 교류', '농촌 공동체 약화 시작'], visual: '🏢👨‍👩‍👧🏘️' }
+  },
+  '2000': {
+    label: '2000년대', emoji: '🏙️', stats: { urban: '80%', pop: '4,700만', transport: 'KTX·인터넷', tech: '인터넷·휴대폰' },
+    housing: { title: '초고층 아파트 시대', items: ['30층 이상 초고층 아파트 보편화', '신도시 대규모 개발 (분당, 일산)', '오피스텔, 원룸 1인 가구 주거', '인테리어·리모델링 문화', '부동산이 최대 자산'], visual: '🏙️🏢🌇' },
+    transport: { title: 'KTX와 인터넷 세상', items: ['KTX 개통 (2004) — 서울↔부산 2시간 26분', '지하철 노선 대폭 확장', '내비게이션 보편화', '인터넷 쇼핑으로 택배 급증', '저가항공으로 해외여행 대중화'], visual: '🚄💻📦' },
+    economy: { title: 'IT·서비스업 시대', items: ['IT 강국으로 부상', '서비스업 종사자 70% 이상', '프랜차이즈·편의점 급증', '1인당 GDP 약 20,000달러', '비정규직·청년실업 문제 부상'], visual: '💻🏪📱' },
+    community: { title: '온라인 커뮤니티', items: ['인터넷 카페·동호회 활성화', '1인 가구 급증 (전체의 23%)', '이웃 관계 약화', '온라인 소통 > 대면 소통', '지역 축제·마을 만들기 시도'], visual: '💬🏠👤' }
+  },
+  '2020': {
+    label: '현재 (2020s)', emoji: '📱', stats: { urban: '92%', pop: '5,200만', transport: '자율주행·전동킥보드', tech: 'AI·5G' },
+    housing: { title: '다양한 주거 실험', items: ['아파트 + 공유주택·코리빙', '1인 가구 34% (700만 가구)', '스마트홈 (IoT 가전)', '전세난·월세 부담 심화', '주거 양극화 심각'], visual: '🏢🏠📱' },
+    transport: { title: '모빌리티 혁명', items: ['전동킥보드·자전거 공유', '택시 앱 (카카오T, 타다)', '자율주행 시범 운행', '서울↔부산 KTX 2시간 15분', '코로나 이후 원격근무로 이동 감소'], visual: '🛴🚕🤖' },
+    economy: { title: '플랫폼·긱 이코노미', items: ['배달앱·플랫폼 노동자 급증', '유튜버·인플루언서 직업화', '재택근무 보편화', '1인당 GDP 약 35,000달러', 'AI가 기존 직업 대체 시작'], visual: '📱🎬🤖' },
+    community: { title: 'SNS 세대의 연결', items: ['SNS로 느슨한 연결', '1인 가구 외로움·고독사 문제', '로컬 크리에이터·마을기업', '반려동물 1,500만 시대', '메타버스 커뮤니티 등장'], visual: '📱🐶🏘️' }
+  },
+  '2040': {
+    label: '미래 (2040s)', emoji: '🚀', stats: { urban: '95%+', pop: '4,800만(감소)', transport: 'UAM·자율주행', tech: 'AGI·로봇' },
+    housing: { title: '스마트시티 주거', items: ['AI 관리 스마트 아파트', '수직 정원·옥상 농장', '3D 프린팅 주택', '인구 감소 → 빈집 문제', '지방 소멸 vs 지역 재생'], visual: '🏙️🌿🤖' },
+    transport: { title: '하늘길이 열린다', items: ['도심항공교통(UAM) 상용화', '완전 자율주행 보편화', '하이퍼루프 — 서울↔부산 20분?', '드론 배송 일상화', '탄소중립 교통 시스템'], visual: '🛸🚗🛩️' },
+    economy: { title: 'AI 경제 시대', items: ['AI가 대부분의 반복 업무 수행', '창의·돌봄·감성 노동 가치 상승', '로봇세·기본소득 논의', '디지털 노마드 생활 보편화', '순환경제·공유경제 확대'], visual: '🤖💡🌍' },
+    community: { title: '새로운 공동체', items: ['디지털+로컬 하이브리드 공동체', '세대 간 공유주택 확산', 'AI 돌봄 + 인간 연결', '글로벌 시민 네트워크', '지역 자치·분권 강화'], visual: '🤝🌐🏘️' }
+  }
+};
+
+let currentEra = '1960';
+let currentArea = null;
+
+function renderAreas() {
+  const grid = document.getElementById('area-grid');
+  grid.innerHTML = areas.map(a => `
+    <button class="area-card bg-white rounded-xl p-4 text-center border-2 border-transparent shadow-md"
+            onclick="selectArea('${a.id}')" id="area-${a.id}">
+      <div class="text-3xl mb-1">${a.emoji}</div>
+      <div class="font-bold text-gray-800 text-sm">${a.name}</div>
+    </button>
+  `).join('');
+}
+
+function setEra(era) {
+  currentEra = era;
+  document.querySelectorAll('.era-btn').forEach(el => {
+    el.classList.remove('active', 'bg-amber-500', 'text-white', 'shadow-md');
+    el.classList.add('bg-gray-200', 'text-gray-600');
+  });
+  const btn = event.currentTarget;
+  btn.classList.add('active', 'bg-amber-500', 'text-white', 'shadow-md');
+  btn.classList.remove('bg-gray-200', 'text-gray-600');
+  renderStats();
+  if (currentArea) renderPanel();
+}
+
+function selectArea(areaId) {
+  currentArea = areaId;
+  document.querySelectorAll('.area-card').forEach(el => {
+    el.classList.remove('border-amber-400', 'bg-amber-50');
+    el.classList.add('border-transparent');
+  });
+  document.getElementById(`area-${areaId}`).classList.remove('border-transparent');
+  document.getElementById(`area-${areaId}`).classList.add('border-amber-400', 'bg-amber-50');
+  renderPanel();
+}
+
+function renderPanel() {
+  if (!currentArea) return;
+  const data = eraData[currentEra][currentArea];
+  const era = eraData[currentEra];
+  const panel = document.getElementById('info-panel');
+  panel.innerHTML = `
+    <div class="animate-slide-in">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${era.emoji}</span>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900">${era.label} — ${data.title}</h3>
+          <div class="text-4xl mt-1">${data.visual}</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        ${data.items.map((item, i) => `
+          <div class="flex items-start gap-2 p-2 bg-gray-50 rounded-lg animate-slide-in" style="animation-delay:${i*0.08}s">
+            <span class="text-amber-500 font-bold">${i+1}.</span>
+            <span class="text-sm text-gray-700">${item}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderStats() {
+  const bar = document.getElementById('stats-bar');
+  const eras = ['1960', '1980', '2000', '2020', '2040'];
+  bar.innerHTML = eras.map(era => {
+    const d = eraData[era];
+    const isActive = era === currentEra;
+    return `
+      <div class="p-2 rounded-xl text-center text-xs ${isActive ? 'bg-amber-100 border-2 border-amber-400' : 'bg-gray-50 border border-gray-200'}">
+        <div class="font-bold ${isActive ? 'text-amber-700' : 'text-gray-500'}">${d.label}</div>
+        <div class="mt-1 space-y-0.5">
+          <div>🏙️ ${d.stats.urban}</div>
+          <div>👥 ${d.stats.pop}</div>
+          <div>🚗 ${d.stats.transport}</div>
+          <div>📱 ${d.stats.tech}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('main').classList.add('animate-fadeInUp');
+  renderAreas();
+  renderStats();
+}
+
+function showSummary() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>행복 조건 대시보드 | 통합사회1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes pulse-soft { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  @keyframes confetti { 0%{transform:translateY(0) rotate(0)} 100%{transform:translateY(-20px) rotate(360deg); opacity:0} }
+  @keyframes bar-fill { from{width:0} }
+  @keyframes counter { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .bar-animate { animation: bar-fill 0.8s ease-out forwards; }
+
+  .condition-card { transition: all 0.3s ease; cursor: pointer; user-select: none; }
+  .condition-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+  .condition-card.selected { ring: 3px solid; transform: scale(1.03); }
+
+  .era-btn { transition: all 0.3s ease; }
+  .era-btn:hover { transform: translateY(-2px); }
+  .era-btn.active { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+  .match-card { transition: all 0.5s ease; }
+  .gradient-text { background: linear-gradient(135deg, #F59E0B, #EF4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .range-slider { -webkit-appearance: none; height: 8px; border-radius: 4px; background: #e2e8f0; outline: none; }
+  .range-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #8B5CF6; cursor: pointer; box-shadow: 0 2px 6px rgba(139,92,246,0.4); }
+</style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-white to-rose-50 min-h-screen">
+
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+
+  <!-- 헤더 -->
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-50 text-amber-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회1</span><span class="w-1 h-1 bg-amber-400 rounded-full"></span><span>(2) 인간, 사회, 환경과 행복</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">
+      😊 <span class="gradient-text">행복 조건 대시보드</span>
+    </h1>
+    <p class="text-gray-500 text-lg">행복의 기준은 시대와 장소에 따라 다르다</p>
+  </header>
+
+  <!-- ===== STEP 0: HOOK ===== -->
+  <section id="step-hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-yellow-400 via-orange-400 to-rose-400 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-6xl opacity-20 animate-float">😊</div>
+      <h2 class="text-2xl font-bold mb-4">💭 당신의 행복 조건은 무엇인가요?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        고대 그리스인은 <strong>"덕을 실천하는 삶"</strong>이 행복이라 했고,<br>
+        부탄 사람들은 <strong>"자연과 공동체의 조화"</strong>가 행복이라 합니다.<br>
+        북유럽 사람들은 <strong>"일과 삶의 균형"</strong>이 행복이라 말하죠.
+      </p>
+      <p class="text-xl font-bold text-yellow-100 mb-4">
+        과연 행복에 정답이 있을까요?<br>
+        나의 행복 기준은 어느 시대·어느 지역과 닮았을까요?
+      </p>
+      <button onclick="showStep(1)" class="px-6 py-3 bg-white text-orange-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        나의 행복 조건 탐색하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 1: 나의 행복 조건 선택 ===== -->
+  <section id="step-my" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">✨ 나의 행복 조건 Top 5를 선택하세요</h2>
+    <p class="text-gray-500 mb-1">행복한 삶을 위해 가장 중요하다고 생각하는 조건 5가지를 골라주세요</p>
+    <p id="select-count" class="text-sm text-purple-500 font-bold mb-4">0/5 선택</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="conditions-grid">
+      <!-- JS로 채움 -->
+    </div>
+
+    <div id="my-next" class="text-center mt-6 hidden">
+      <button onclick="showStep(2)" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        시대별 행복관 비교하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2: 시대별/지역별 행복관 ===== -->
+  <section id="step-compare" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">🌍 시대와 지역의 행복관</h2>
+    <p class="text-gray-500 mb-6">각 시대·지역이 중요하게 여긴 행복 조건을 확인하세요</p>
+
+    <!-- 시대/지역 선택 버튼 -->
+    <div class="flex flex-wrap gap-2 mb-6" id="era-buttons">
+      <!-- JS로 채움 -->
+    </div>
+
+    <!-- 선택된 시대/지역 상세 -->
+    <div id="era-detail" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 min-h-[300px]">
+      <div class="text-center text-gray-400">
+        <div class="text-5xl mb-3 animate-float">👆</div>
+        <p>위의 시대·지역 버튼을 클릭해보세요</p>
+      </div>
+    </div>
+
+    <!-- 나와 비교 -->
+    <div class="text-center mt-6">
+      <button onclick="showStep(3)" class="px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        🔍 나의 행복관은 어디와 닮았을까? →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 3: 매칭 결과 ===== -->
+  <section id="step-match" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">🎯 나의 행복관 매칭 결과</h2>
+    <div id="match-results" class="space-y-4">
+      <!-- JS로 채움 -->
+    </div>
+
+    <div class="mt-8 bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200 rounded-2xl p-8">
+      <h3 class="text-xl font-bold text-purple-800 mb-4 text-center">💡 행복에 대한 통찰</h3>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <div class="font-bold text-gray-800 mb-2">📌 행복의 기준은 변한다</div>
+          <p class="text-sm text-gray-600">시대마다, 지역마다, 개인마다 행복의 조건이 다릅니다. 이는 행복이 고정된 것이 아니라 사회·문화·경제적 맥락 속에서 형성되는 것임을 보여줍니다.</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <div class="font-bold text-gray-800 mb-2">📌 행복한 삶의 조건</div>
+          <p class="text-sm text-gray-600">정주 환경의 질, 경제적 안정, 민주주의의 실현, 도덕적 실천 — 이 모든 것이 갖춰질 때 진정한 행복이 가능합니다.</p>
+        </div>
+      </div>
+      <div class="bg-purple-100 rounded-xl p-4 text-center">
+        <p class="text-purple-800 font-bold">"행복은 발견하는 것이 아니라, <u>만들어가는 것</u>이다."</p>
+      </div>
+    </div>
+
+    <div class="text-center mt-6">
+      <button onclick="showStep(4)" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        ✏️ 나의 행복 선언문 작성하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 4: 행복 선언문 ===== -->
+  <section id="step-declare" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">✏️ 나의 행복 선언문</h2>
+    <p class="text-gray-500 mb-6">지금까지 탐색한 내용을 바탕으로, 나만의 행복 선언문을 작성해봅시다</p>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <div class="mb-5">
+        <label class="block font-bold text-gray-700 mb-2">1. 나에게 행복이란?</label>
+        <textarea class="w-full h-20 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-purple-400" placeholder="나에게 행복이란 ___이다. 왜냐하면..."></textarea>
+      </div>
+      <div class="mb-5">
+        <label class="block font-bold text-gray-700 mb-2">2. 행복을 위해 사회가 갖춰야 할 조건은?</label>
+        <textarea class="w-full h-20 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-purple-400" placeholder="정주 환경, 경제적 안정, 민주주의 등 사회적 조건에 대해..."></textarea>
+      </div>
+      <div class="mb-5">
+        <label class="block font-bold text-gray-700 mb-2">3. 행복을 위해 내가 실천할 수 있는 것은?</label>
+        <textarea class="w-full h-20 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-purple-400" placeholder="도덕적 실천, 관계, 자기 성장 등 개인적 노력에 대해..."></textarea>
+      </div>
+      <div class="mb-5">
+        <label class="block font-bold text-gray-700 mb-2">4. 시대/지역별 행복관을 비교하면서 새롭게 깨달은 점은?</label>
+        <textarea class="w-full h-20 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-purple-400" placeholder="행복의 기준이 다양하다는 것을 알고 느낀 점..."></textarea>
+      </div>
+      <div class="flex gap-3 justify-center">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700">🖨️ 인쇄하기</button>
+        <button onclick="showStep(0);resetSelections()" class="px-6 py-3 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사1-02-01] 시대와 지역에 따라 다르게 나타나는 행복의 기준을 사례를 통해 비교하여 평가한다.</p>
+    <p>[10통사1-02-02] 행복한 삶을 실현하기 위한 조건으로 정주 환경의 조성, 경제적 안정, 민주주의의 발전 및 도덕적 실천의 필요성에 관해 탐구한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+// ===== 데이터 =====
+const conditions = [
+  { id: 'health', label: '건강', icon: '💪', category: 'personal' },
+  { id: 'wealth', label: '경제적 안정', icon: '💰', category: 'economic' },
+  { id: 'love', label: '사랑·가족', icon: '❤️', category: 'relationship' },
+  { id: 'friendship', label: '우정·인간관계', icon: '🤝', category: 'relationship' },
+  { id: 'freedom', label: '자유', icon: '🕊️', category: 'political' },
+  { id: 'safety', label: '안전', icon: '🛡️', category: 'environment' },
+  { id: 'nature', label: '자연환경', icon: '🌿', category: 'environment' },
+  { id: 'virtue', label: '도덕·덕목', icon: '🌟', category: 'moral' },
+  { id: 'learning', label: '배움·성장', icon: '📚', category: 'personal' },
+  { id: 'community', label: '공동체', icon: '🏘️', category: 'relationship' },
+  { id: 'democracy', label: '민주주의·참여', icon: '🗳️', category: 'political' },
+  { id: 'balance', label: '일과 삶의 균형', icon: '⚖️', category: 'personal' },
+  { id: 'fun', label: '즐거움·여가', icon: '🎉', category: 'personal' },
+  { id: 'faith', label: '신앙·영성', icon: '🙏', category: 'moral' },
+  { id: 'recognition', label: '인정·명예', icon: '🏆', category: 'personal' },
+  { id: 'creativity', label: '창의·자기표현', icon: '🎨', category: 'personal' },
+  { id: 'equality', label: '평등·공정', icon: '⚖️', category: 'political' },
+  { id: 'housing', label: '좋은 주거환경', icon: '🏠', category: 'environment' },
+  { id: 'technology', label: '기술·편의', icon: '📱', category: 'economic' },
+  { id: 'peace', label: '평화', icon: '☮️', category: 'political' }
+];
+
+const eras = [
+  {
+    id: 'ancient_greece', name: '고대 그리스', period: 'BC 5~4세기', emoji: '🏛️',
+    color: 'from-blue-500 to-indigo-600',
+    description: '아리스토텔레스는 행복(에우다이모니아)을 "덕에 따르는 영혼의 활동"이라 정의했습니다.',
+    topValues: ['virtue','learning','friendship','community','freedom'],
+    quote: '"행복은 쾌락이 아니라 덕의 실현이다" — 아리스토텔레스',
+    insight: '개인의 덕 실천과 공동체 참여를 강조하며, 물질적 풍요보다 영혼의 탁월함을 중시'
+  },
+  {
+    id: 'joseon', name: '조선시대 한국', period: '14~19세기', emoji: '🇰🇷',
+    color: 'from-red-500 to-rose-600',
+    description: '유교적 가치에 기반하여 가족 중심의 효도, 학문, 예(禮)를 중시했습니다.',
+    topValues: ['love','virtue','learning','community','recognition'],
+    quote: '"수신제가치국평천하" — 대학(大學)',
+    insight: '개인의 수양이 가족→사회→국가 행복으로 확장되는 구조'
+  },
+  {
+    id: 'nordic', name: '북유럽 (현대)', period: '21세기', emoji: '🇫🇮',
+    color: 'from-emerald-500 to-teal-600',
+    description: '핀란드는 2018~2024년 7년 연속 세계 행복 보고서 1위. 높은 신뢰, 복지, 일-삶 균형이 핵심.',
+    topValues: ['balance','safety','equality','nature','democracy'],
+    quote: '"행복은 사회적 신뢰 위에 세워진다" — 세계행복보고서',
+    insight: '개인보다 사회 시스템(복지, 교육, 안전)이 행복의 토대'
+  },
+  {
+    id: 'bhutan', name: '부탄', period: '현대', emoji: '🇧🇹',
+    color: 'from-orange-500 to-amber-600',
+    description: 'GDP 대신 GNH(국민총행복)를 국가 지표로 사용. 문화 보존, 환경 보호, 균형 발전 추구.',
+    topValues: ['nature','community','faith','balance','health'],
+    quote: '"GDP가 아닌 GNH가 국가의 목표" — 지그메 싱게 왕축 국왕',
+    insight: '경제 성장보다 문화적·생태적 조화를 행복의 핵심으로 봄'
+  },
+  {
+    id: 'usa_modern', name: '미국 (현대)', period: '21세기', emoji: '🇺🇸',
+    color: 'from-blue-600 to-red-500',
+    description: '독립선언서에 "행복 추구권"을 명시. 개인의 자유와 성취, 경제적 성공을 중시.',
+    topValues: ['freedom','wealth','recognition','creativity','fun'],
+    quote: '"생명, 자유, 행복의 추구" — 미국 독립선언서',
+    insight: '개인의 자유와 자기 실현을 통한 행복 추구'
+  },
+  {
+    id: 'korea_modern', name: '한국 (현대)', period: '21세기', emoji: '🇰🇷',
+    color: 'from-sky-500 to-blue-600',
+    description: 'OECD 삶의 질 지수에서 일-삶 균형, 주거 환경, 안전에서 낮은 점수. 행복의 재정의 필요.',
+    topValues: ['wealth','health','housing','love','safety'],
+    quote: '한국의 행복지수: OECD 38개국 중 35위 (2023)',
+    insight: '경제 성장에도 불구하고 행복감이 낮은 역설 — 정주 환경과 삶의 질 개선 필요'
+  }
+];
+
+// ===== 상태 =====
+let selectedConditions = new Set();
+let currentStep = 0;
+
+// ===== UI 초기화 =====
+function initConditions() {
+  const grid = document.getElementById('conditions-grid');
+  grid.innerHTML = conditions.map(c => `
+    <div class="condition-card bg-white rounded-xl p-4 shadow-sm border-2 border-transparent text-center"
+         data-id="${c.id}" onclick="toggleCondition('${c.id}', this)">
+      <div class="text-3xl mb-1">${c.icon}</div>
+      <div class="font-bold text-gray-700 text-sm">${c.label}</div>
+    </div>
+  `).join('');
+}
+
+function initEraButtons() {
+  const container = document.getElementById('era-buttons');
+  container.innerHTML = eras.map(e => `
+    <button class="era-btn px-4 py-2 bg-gradient-to-r ${e.color} text-white font-bold rounded-xl text-sm shadow-md"
+            onclick="showEra('${e.id}')" id="era-${e.id}">
+      ${e.emoji} ${e.name}
+    </button>
+  `).join('');
+}
+
+// ===== 조건 선택 =====
+function toggleCondition(id, el) {
+  if (selectedConditions.has(id)) {
+    selectedConditions.delete(id);
+    el.classList.remove('border-purple-500', 'bg-purple-50');
+    el.classList.add('border-transparent');
+  } else {
+    if (selectedConditions.size >= 5) return; // 최대 5개
+    selectedConditions.add(id);
+    el.classList.add('border-purple-500', 'bg-purple-50');
+    el.classList.remove('border-transparent');
+  }
+  updateSelectCount();
+}
+
+function updateSelectCount() {
+  const count = selectedConditions.size;
+  document.getElementById('select-count').textContent = `${count}/5 선택`;
+  if (count === 5) {
+    document.getElementById('my-next').classList.remove('hidden');
+    document.getElementById('my-next').classList.add('animate-fadeInUp');
+  } else {
+    document.getElementById('my-next').classList.add('hidden');
+  }
+}
+
+// ===== 시대별 행복관 =====
+function showEra(eraId) {
+  const era = eras.find(e => e.id === eraId);
+  if (!era) return;
+
+  // 버튼 active
+  document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active', 'ring-2', 'ring-white'));
+  document.getElementById(`era-${eraId}`).classList.add('active', 'ring-2', 'ring-white');
+
+  const eraConditions = era.topValues.map(v => conditions.find(c => c.id === v));
+
+  // 나의 선택과 겹치는 항목 계산
+  const overlap = era.topValues.filter(v => selectedConditions.has(v));
+  const matchPct = Math.round((overlap.length / 5) * 100);
+
+  document.getElementById('era-detail').innerHTML = `
+    <div class="animate-fadeIn">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-4xl">${era.emoji}</span>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900">${era.name}</h3>
+          <span class="text-sm text-gray-400">${era.period}</span>
+        </div>
+        ${selectedConditions.size === 5 ? `
+          <div class="ml-auto px-3 py-1 rounded-full text-sm font-bold ${matchPct >= 60 ? 'bg-green-100 text-green-700' : matchPct >= 40 ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-500'}">
+            나와 ${matchPct}% 일치
+          </div>
+        ` : ''}
+      </div>
+
+      <p class="text-gray-600 mb-5">${era.description}</p>
+
+      <h4 class="font-bold text-gray-800 mb-3">🏆 이 시대/지역이 중시한 행복 조건 Top 5</h4>
+      <div class="space-y-2 mb-5">
+        ${eraConditions.map((c, i) => {
+          const isOverlap = selectedConditions.has(c.id);
+          const barWidth = [100, 85, 70, 55, 40][i];
+          return `
+            <div class="flex items-center gap-3">
+              <span class="text-lg w-7">${c.icon}</span>
+              <span class="font-medium text-sm w-24 ${isOverlap ? 'text-purple-700 font-bold' : 'text-gray-700'}">${c.label} ${isOverlap ? '⭐' : ''}</span>
+              <div class="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
+                <div class="h-full rounded-full bar-animate ${isOverlap ? 'bg-gradient-to-r from-purple-400 to-pink-400' : 'bg-gradient-to-r from-gray-300 to-gray-400'}" style="width:${barWidth}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="bg-amber-50 rounded-xl p-4 mb-4 border border-amber-200">
+        <p class="text-sm text-amber-800 italic">"${era.quote}"</p>
+      </div>
+
+      <div class="bg-gray-50 rounded-xl p-4">
+        <p class="text-sm text-gray-700"><strong>💡 핵심:</strong> ${era.insight}</p>
+      </div>
+    </div>
+  `;
+}
+
+// ===== 매칭 결과 =====
+function calculateMatches() {
+  if (selectedConditions.size !== 5) return [];
+
+  return eras.map(era => {
+    const overlap = era.topValues.filter(v => selectedConditions.has(v));
+    return {
+      era,
+      matchCount: overlap.length,
+      matchPct: Math.round((overlap.length / 5) * 100),
+      overlapping: overlap.map(v => conditions.find(c => c.id === v))
+    };
+  }).sort((a, b) => b.matchCount - a.matchCount);
+}
+
+function renderMatches() {
+  const matches = calculateMatches();
+  const container = document.getElementById('match-results');
+
+  if (matches.length === 0) {
+    container.innerHTML = '<p class="text-center text-gray-400">먼저 나의 행복 조건 5가지를 선택해주세요.</p>';
+    return;
+  }
+
+  const best = matches[0];
+
+  container.innerHTML = `
+    <!-- 최고 매칭 -->
+    <div class="bg-gradient-to-r ${best.era.color} rounded-2xl p-6 text-white shadow-xl animate-fadeInUp">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-3xl">${best.era.emoji}</span>
+        <div>
+          <div class="text-sm opacity-80">나의 행복관과 가장 닮은 곳</div>
+          <div class="text-2xl font-black">${best.era.name} (${best.matchPct}% 일치)</div>
+        </div>
+      </div>
+      <p class="text-white/80 text-sm mb-3">${best.era.description}</p>
+      <div class="flex flex-wrap gap-2">
+        ${best.overlapping.map(c => `
+          <span class="px-3 py-1 bg-white/20 rounded-full text-sm">${c.icon} ${c.label}</span>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- 나머지 순위 -->
+    <div class="grid md:grid-cols-2 gap-3 mt-4">
+      ${matches.slice(1).map((m, i) => `
+        <div class="match-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 animate-fadeInUp" style="animation-delay:${(i+1)*0.1}s; opacity:0; animation-fill-mode:forwards">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${m.era.emoji}</span>
+            <div class="flex-1">
+              <div class="font-bold text-gray-800 text-sm">${m.era.name}</div>
+              <div class="text-xs text-gray-400">${m.era.period}</div>
+            </div>
+            <div class="px-3 py-1 rounded-full text-xs font-bold ${m.matchPct >= 60 ? 'bg-green-100 text-green-700' : m.matchPct >= 40 ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-500'}">
+              ${m.matchPct}%
+            </div>
+          </div>
+          ${m.overlapping.length > 0 ? `
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${m.overlapping.map(c => `<span class="text-xs px-2 py-0.5 bg-purple-50 text-purple-600 rounded">${c.icon} ${c.label}</span>`).join('')}
+            </div>
+          ` : '<p class="text-xs text-gray-400 mt-2">공통 조건 없음</p>'}
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- 나의 선택 요약 -->
+    <div class="bg-purple-50 rounded-2xl p-5 mt-4 border border-purple-200">
+      <h4 class="font-bold text-purple-800 mb-3">📋 나의 행복 조건 Top 5</h4>
+      <div class="flex flex-wrap gap-2">
+        ${Array.from(selectedConditions).map(id => {
+          const c = conditions.find(co => co.id === id);
+          return `<span class="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium">${c.icon} ${c.label}</span>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ===== 네비게이션 =====
+function showStep(step) {
+  currentStep = step;
+  ['step-hook','step-my','step-compare','step-match','step-declare'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (i === step) {
+      el.classList.remove('hidden');
+      el.classList.add('animate-fadeInUp');
+      setTimeout(() => el.classList.remove('animate-fadeInUp'), 600);
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+
+  if (step === 3) renderMatches();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetSelections() {
+  selectedConditions.clear();
+  document.querySelectorAll('.condition-card').forEach(el => {
+    el.classList.remove('border-purple-500', 'bg-purple-50');
+    el.classList.add('border-transparent');
+  });
+  updateSelectCount();
+}
+
+// 초기화
+initConditions();
+initEraButtons();
+</script>
+</body>
+</html>

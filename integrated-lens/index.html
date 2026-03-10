@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통합적 관점 렌즈 | 통합사회1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+
+  /* 커스텀 스크롤바 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+
+  /* 애니메이션 */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes slide-in-left { from { opacity:0; transform: translateX(-40px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes slide-in-right { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes scale-in { from { opacity:0; transform: scale(0.7); } to { opacity:1; transform: scale(1); } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 5px rgba(59,130,246,0.3); } 50% { box-shadow: 0 0 20px rgba(59,130,246,0.6); } }
+  @keyframes puzzle-merge { 0% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); opacity: 0.6; } 100% { transform: translate(0,0) rotate(0deg); opacity: 1; } }
+
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+  .animate-slide-left { animation: slide-in-left 0.5s ease-out forwards; }
+  .animate-slide-right { animation: slide-in-right 0.5s ease-out forwards; }
+  .animate-scale-in { animation: scale-in 0.4s ease-out forwards; }
+  .animate-glow { animation: glow 2s ease-in-out infinite; }
+
+  .perspective-btn { transition: all 0.3s ease; }
+  .perspective-btn:hover { transform: translateY(-3px); }
+  .perspective-btn.active { transform: scale(1.05); }
+
+  .topic-card { transition: all 0.3s ease; cursor: pointer; }
+  .topic-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+  .topic-card.selected { ring: 3px; }
+
+  .timeline-dot { transition: all 0.3s ease; }
+  .timeline-dot:hover { transform: scale(1.3); }
+
+  .network-node { transition: all 0.3s ease; cursor: pointer; }
+  .network-node:hover { filter: brightness(1.2); }
+
+  .dilemma-card { transition: all 0.4s ease; }
+  .dilemma-card:hover { transform: rotateY(5deg); }
+
+  .progress-dot { transition: all 0.3s ease; }
+  .progress-dot.completed { background: #10B981; }
+  .progress-dot.active { background: #3B82F6; animation: glow 2s ease-in-out infinite; }
+
+  /* 퍼즐 조각 애니메이션 */
+  .puzzle-piece { transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .puzzle-merged .puzzle-piece { transform: translate(0,0) rotate(0deg) !important; }
+
+  .glass-card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+<!-- ===== 앱 컨테이너 ===== -->
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+
+  <!-- 헤더 -->
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회1</span>
+      <span class="w-1 h-1 bg-blue-400 rounded-full"></span>
+      <span>(1) 통합적 관점</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">
+      🔍 <span class="gradient-text">통합적 관점 렌즈</span>
+    </h1>
+    <p class="text-gray-500 text-lg">같은 것을 보아도, 관점이 다르면 세상이 다르다</p>
+  </header>
+
+  <!-- 진행 상태 표시 -->
+  <div id="progress-bar" class="flex items-center justify-center gap-2 mb-8">
+    <div class="progress-dot w-3 h-3 rounded-full bg-gray-300 active" data-step="0"></div>
+    <div class="w-8 h-0.5 bg-gray-200"></div>
+    <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-step="1"></div>
+    <div class="w-8 h-0.5 bg-gray-200"></div>
+    <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-step="2"></div>
+    <div class="w-8 h-0.5 bg-gray-200"></div>
+    <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-step="3"></div>
+    <div class="w-8 h-0.5 bg-gray-200"></div>
+    <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-step="4"></div>
+  </div>
+
+  <!-- ===== SECTION 0: HOOK ===== -->
+  <section id="section-hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+      <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+      <div class="relative z-10">
+        <h2 class="text-2xl font-bold mb-4">☕ 커피 한 잔, 4명의 학자</h2>
+        <p class="text-lg text-white/90 mb-6 leading-relaxed">
+          같은 커피 한 잔을 보고 있지만...<br>
+          <strong>역사학자</strong>는 수백 년의 무역사를,<br>
+          <strong>지리학자</strong>는 적도에서 서울까지의 여정을,<br>
+          <strong>사회학자</strong>는 농부와 바리스타의 이야기를,<br>
+          <strong>윤리학자</strong>는 공정무역의 딜레마를 봅니다.
+        </p>
+        <p class="text-xl font-bold text-yellow-200 mb-6">
+          누가 맞고 누가 틀릴까요? — 모두 맞습니다.<br>
+          그래서 <u>통합적 관점</u>이 필요합니다.
+        </p>
+        <button onclick="goToStep(1)" class="px-6 py-3 bg-white text-purple-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+          직접 체험해보기 →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 1: 주제 선택 ===== -->
+  <section id="section-topics" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">🎯 탐구할 주제를 선택하세요</h2>
+    <p class="text-gray-500 mb-6">일상 속 사회현상을 4가지 관점으로 살펴봅니다</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- 커피 -->
+      <div class="topic-card bg-white rounded-2xl p-6 shadow-md border-2 border-transparent hover:border-amber-400" onclick="selectTopic('coffee')">
+        <div class="text-5xl mb-4 animate-float">☕</div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">커피 한 잔의 여행</h3>
+        <p class="text-gray-500 text-sm">에티오피아 농장에서 내 책상 위까지, 커피가 거쳐온 여정 속 숨겨진 이야기들</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-xs">무역</span>
+          <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-xs">노동</span>
+          <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-xs">공정무역</span>
+        </div>
+      </div>
+
+      <!-- 스마트폰 -->
+      <div class="topic-card bg-white rounded-2xl p-6 shadow-md border-2 border-transparent hover:border-blue-400" onclick="selectTopic('smartphone')">
+        <div class="text-5xl mb-4 animate-float" style="animation-delay:0.5s">📱</div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">스마트폰 속 세계</h3>
+        <p class="text-gray-500 text-sm">손 안의 작은 기기가 연결하는 콩고 광산부터 실리콘밸리까지의 글로벌 네트워크</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">기술</span>
+          <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">인권</span>
+          <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">프라이버시</span>
+        </div>
+      </div>
+
+      <!-- 패스트패션 -->
+      <div class="topic-card bg-white rounded-2xl p-6 shadow-md border-2 border-transparent hover:border-pink-400" onclick="selectTopic('fashion')">
+        <div class="text-5xl mb-4 animate-float" style="animation-delay:1s">👕</div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">패스트패션의 그림자</h3>
+        <p class="text-gray-500 text-sm">5,000원짜리 티셔츠 뒤에 숨겨진 환경 파괴와 노동 착취의 진실</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 bg-pink-50 text-pink-600 rounded text-xs">환경</span>
+          <span class="px-2 py-0.5 bg-pink-50 text-pink-600 rounded text-xs">소비</span>
+          <span class="px-2 py-0.5 bg-pink-50 text-pink-600 rounded text-xs">노동권</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: 관점 탐색 ===== -->
+  <section id="section-perspectives" class="mb-10 hidden">
+    <!-- 현재 주제 표시 -->
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">
+          <span id="current-topic-icon"></span> <span id="current-topic-name"></span>
+        </h2>
+        <p class="text-gray-500 text-sm mt-1">4가지 관점을 하나씩 클릭하여 탐색하세요</p>
+      </div>
+      <button onclick="goToStep(1)" class="text-sm text-gray-400 hover:text-gray-600 underline">← 주제 변경</button>
+    </div>
+
+    <!-- 4가지 관점 버튼 -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <button class="perspective-btn rounded-xl p-4 text-center border-2 border-blue-200 bg-blue-50 hover:bg-blue-100" onclick="showPerspective('temporal')" id="btn-temporal">
+        <div class="text-3xl mb-1">⏰</div>
+        <div class="font-bold text-blue-700 text-sm">시간적 관점</div>
+        <div class="text-xs text-blue-400 mt-1">과거→현재→미래</div>
+        <div class="check-mark text-green-500 text-lg mt-1 hidden">✓</div>
+      </button>
+      <button class="perspective-btn rounded-xl p-4 text-center border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100" onclick="showPerspective('spatial')" id="btn-spatial">
+        <div class="text-3xl mb-1">🌍</div>
+        <div class="font-bold text-emerald-700 text-sm">공간적 관점</div>
+        <div class="text-xs text-emerald-400 mt-1">지역→세계</div>
+        <div class="check-mark text-green-500 text-lg mt-1 hidden">✓</div>
+      </button>
+      <button class="perspective-btn rounded-xl p-4 text-center border-2 border-amber-200 bg-amber-50 hover:bg-amber-100" onclick="showPerspective('social')" id="btn-social">
+        <div class="text-3xl mb-1">👥</div>
+        <div class="font-bold text-amber-700 text-sm">사회적 관점</div>
+        <div class="text-xs text-amber-400 mt-1">이해관계자</div>
+        <div class="check-mark text-green-500 text-lg mt-1 hidden">✓</div>
+      </button>
+      <button class="perspective-btn rounded-xl p-4 text-center border-2 border-red-200 bg-red-50 hover:bg-red-100" onclick="showPerspective('ethical')" id="btn-ethical">
+        <div class="text-3xl mb-1">⚖️</div>
+        <div class="font-bold text-red-700 text-sm">윤리적 관점</div>
+        <div class="text-xs text-red-400 mt-1">가치 판단</div>
+        <div class="check-mark text-green-500 text-lg mt-1 hidden">✓</div>
+      </button>
+    </div>
+
+    <!-- 관점 콘텐츠 영역 -->
+    <div id="perspective-content" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 min-h-[350px] flex items-center justify-center">
+      <div class="text-center text-gray-400">
+        <div class="text-6xl mb-4 animate-float">👆</div>
+        <p class="text-lg">위의 관점 버튼을 클릭해보세요!</p>
+        <p class="text-sm">각 관점이 같은 현상을 어떻게 다르게 보는지 확인합니다</p>
+      </div>
+    </div>
+
+    <!-- 탐색 진행률 -->
+    <div class="mt-4 flex items-center gap-3">
+      <div class="flex-1 bg-gray-100 rounded-full h-2">
+        <div id="explore-progress" class="bg-gradient-to-r from-blue-500 via-emerald-500 to-purple-500 h-2 rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+      <span id="explore-count" class="text-sm text-gray-500 font-medium">0/4 관점 탐색</span>
+    </div>
+
+    <!-- 통합 관점 버튼 (4개 모두 탐색 후 활성화) -->
+    <div id="integration-btn-area" class="mt-6 text-center hidden">
+      <button onclick="goToStep(3)" class="px-8 py-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl animate-glow">
+        🧩 통합적 관점으로 종합하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: 통합 정리 ===== -->
+  <section id="section-integration" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">🧩 통합적 관점으로 보기</h2>
+
+    <!-- 퍼즐 애니메이션 -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div id="puzzle-area" class="relative w-full max-w-lg mx-auto" style="height:320px">
+        <!-- 4개 퍼즐 조각 -->
+        <div class="puzzle-piece absolute w-[45%] h-[45%] top-0 left-0 bg-blue-100 border-2 border-blue-300 rounded-tl-2xl flex flex-col items-center justify-center p-3"
+             style="--tx:-60px;--ty:-40px;--r:-15deg; transform: translate(-60px,-40px) rotate(-15deg); opacity:0.6">
+          <span class="text-2xl">⏰</span>
+          <span class="font-bold text-blue-700 text-sm mt-1">시간적 관점</span>
+          <span class="text-xs text-blue-500 text-center mt-1">변화와 지속</span>
+        </div>
+        <div class="puzzle-piece absolute w-[45%] h-[45%] top-0 right-0 bg-emerald-100 border-2 border-emerald-300 rounded-tr-2xl flex flex-col items-center justify-center p-3"
+             style="--tx:60px;--ty:-40px;--r:15deg; transform: translate(60px,-40px) rotate(15deg); opacity:0.6">
+          <span class="text-2xl">🌍</span>
+          <span class="font-bold text-emerald-700 text-sm mt-1">공간적 관점</span>
+          <span class="text-xs text-emerald-500 text-center mt-1">장소와 연결</span>
+        </div>
+        <div class="puzzle-piece absolute w-[45%] h-[45%] bottom-0 left-0 bg-amber-100 border-2 border-amber-300 rounded-bl-2xl flex flex-col items-center justify-center p-3"
+             style="--tx:-60px;--ty:40px;--r:15deg; transform: translate(-60px,40px) rotate(15deg); opacity:0.6">
+          <span class="text-2xl">👥</span>
+          <span class="font-bold text-amber-700 text-sm mt-1">사회적 관점</span>
+          <span class="text-xs text-amber-500 text-center mt-1">관계와 구조</span>
+        </div>
+        <div class="puzzle-piece absolute w-[45%] h-[45%] bottom-0 right-0 bg-red-100 border-2 border-red-300 rounded-br-2xl flex flex-col items-center justify-center p-3"
+             style="--tx:60px;--ty:40px;--r:-15deg; transform: translate(60px,40px) rotate(-15deg); opacity:0.6">
+          <span class="text-2xl">⚖️</span>
+          <span class="font-bold text-red-700 text-sm mt-1">윤리적 관점</span>
+          <span class="text-xs text-red-500 text-center mt-1">가치와 판단</span>
+        </div>
+        <!-- 중앙 아이콘 -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center text-white text-2xl shadow-lg opacity-0" id="center-icon">
+          🔍
+        </div>
+      </div>
+
+      <div class="text-center mt-6">
+        <button onclick="mergePuzzle()" id="merge-btn" class="px-6 py-3 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition-all">
+          퍼즐 합치기 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- 통합 메시지 -->
+    <div id="integration-message" class="hidden">
+      <div class="bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200 rounded-2xl p-8 animate-fadeInUp">
+        <div class="text-center mb-6">
+          <div class="text-4xl mb-2">💡</div>
+          <h3 class="text-xl font-bold text-purple-800">통합적 관점이 필요한 이유</h3>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <div class="bg-white rounded-xl p-4 shadow-sm">
+            <div class="font-bold text-gray-800 mb-2">❌ 하나의 관점만 사용하면?</div>
+            <ul class="text-sm text-gray-600 space-y-1.5">
+              <li>• 시간적 관점만 → 현재의 공간적 불평등을 놓침</li>
+              <li>• 공간적 관점만 → 역사적 원인을 이해 못함</li>
+              <li>• 사회적 관점만 → 윤리적 판단 기준이 없음</li>
+              <li>• 윤리적 관점만 → 현실적 맥락을 무시</li>
+            </ul>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm">
+            <div class="font-bold text-gray-800 mb-2">✅ 통합적 관점을 사용하면?</div>
+            <ul class="text-sm text-gray-600 space-y-1.5">
+              <li>• 현상의 <strong>원인</strong>(시간)을 알 수 있다</li>
+              <li>• 현상의 <strong>범위</strong>(공간)를 파악한다</li>
+              <li>• 현상의 <strong>영향</strong>(사회)을 이해한다</li>
+              <li>• 현상에 대한 <strong>판단</strong>(윤리)을 내린다</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-purple-100 rounded-xl p-4 text-center">
+          <p class="text-purple-800 font-bold text-lg">
+            "하나의 관점은 세상의 한 면만 비춘다.<br>
+            통합적 관점은 세상의 <u>전체 그림</u>을 완성한다."
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center mt-6">
+        <button onclick="goToStep(4)" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+          ✏️ 나만의 관점 렌즈 활동하기 →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: 학생 활동지 ===== -->
+  <section id="section-activity" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">✏️ 나만의 관점 렌즈</h2>
+    <p class="text-gray-500 mb-6">이번에는 여러분이 직접 주제를 정하고 4가지 관점으로 분석해봅시다!</p>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <!-- 주제 입력 -->
+      <div class="mb-6">
+        <label class="block font-bold text-gray-700 mb-2">내가 분석할 사회현상</label>
+        <div class="flex gap-2">
+          <input type="text" id="user-topic" placeholder="예: 배달 음식, K-pop, 온라인 수업..."
+                 class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-400 focus:outline-none text-lg">
+          <button onclick="setUserTopic()" class="px-5 py-3 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition-all whitespace-nowrap">확인</button>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <span class="text-sm text-gray-400">추천 주제:</span>
+          <button onclick="document.getElementById('user-topic').value='배달 음식';setUserTopic()" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-600 transition-all">🍕 배달 음식</button>
+          <button onclick="document.getElementById('user-topic').value='K-pop';setUserTopic()" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-600 transition-all">🎵 K-pop</button>
+          <button onclick="document.getElementById('user-topic').value='온라인 게임';setUserTopic()" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-600 transition-all">🎮 온라인 게임</button>
+          <button onclick="document.getElementById('user-topic').value='편의점';setUserTopic()" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-600 transition-all">🏪 편의점</button>
+        </div>
+      </div>
+
+      <!-- 4가지 관점 메모 영역 -->
+      <div id="activity-form" class="hidden">
+        <div id="user-topic-display" class="text-center text-2xl font-bold text-purple-700 mb-6"></div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="border-2 border-blue-200 rounded-xl p-4 bg-blue-50/50">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">⏰</span>
+              <span class="font-bold text-blue-700">시간적 관점</span>
+            </div>
+            <p class="text-xs text-blue-400 mb-2">이 현상은 어떻게 시작되었고, 어떻게 변해왔나요? 미래에는?</p>
+            <textarea class="w-full h-24 p-3 border border-blue-200 rounded-lg text-sm resize-none focus:outline-none focus:border-blue-400" placeholder="과거→현재→미래의 변화를 적어보세요..."></textarea>
+          </div>
+          <div class="border-2 border-emerald-200 rounded-xl p-4 bg-emerald-50/50">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">🌍</span>
+              <span class="font-bold text-emerald-700">공간적 관점</span>
+            </div>
+            <p class="text-xs text-emerald-400 mb-2">이 현상은 어떤 장소/지역과 연결되어 있나요?</p>
+            <textarea class="w-full h-24 p-3 border border-emerald-200 rounded-lg text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder="관련된 지역과 공간적 연결을 적어보세요..."></textarea>
+          </div>
+          <div class="border-2 border-amber-200 rounded-xl p-4 bg-amber-50/50">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">👥</span>
+              <span class="font-bold text-amber-700">사회적 관점</span>
+            </div>
+            <p class="text-xs text-amber-400 mb-2">어떤 사람/집단이 관련되어 있고, 각각의 관심사는?</p>
+            <textarea class="w-full h-24 p-3 border border-amber-200 rounded-lg text-sm resize-none focus:outline-none focus:border-amber-400" placeholder="관련된 이해관계자와 그들의 입장을 적어보세요..."></textarea>
+          </div>
+          <div class="border-2 border-red-200 rounded-xl p-4 bg-red-50/50">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">⚖️</span>
+              <span class="font-bold text-red-700">윤리적 관점</span>
+            </div>
+            <p class="text-xs text-red-400 mb-2">어떤 가치가 충돌하나요? 무엇이 옳은 선택일까요?</p>
+            <textarea class="w-full h-24 p-3 border border-red-200 rounded-lg text-sm resize-none focus:outline-none focus:border-red-400" placeholder="가치 충돌과 윤리적 딜레마를 적어보세요..."></textarea>
+          </div>
+        </div>
+
+        <!-- 통합 정리 -->
+        <div class="mt-4 border-2 border-purple-200 rounded-xl p-4 bg-purple-50/50">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🔍</span>
+            <span class="font-bold text-purple-700">통합적 관점 종합</span>
+          </div>
+          <p class="text-xs text-purple-400 mb-2">4가지 관점을 종합하면 어떤 새로운 이해가 생기나요?</p>
+          <textarea class="w-full h-20 p-3 border border-purple-200 rounded-lg text-sm resize-none focus:outline-none focus:border-purple-400" placeholder="4가지 관점을 통합했을 때 알게 된 점을 정리해보세요..."></textarea>
+        </div>
+
+        <div class="mt-6 flex gap-3 justify-center">
+          <button onclick="printActivity()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700 transition-all">
+            🖨️ 인쇄하기
+          </button>
+          <button onclick="goToStep(0); resetAll();" class="px-6 py-3 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition-all">
+            🔄 처음부터 다시하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 성취기준 표시 -->
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사1-01-01] 시간적, 공간적, 사회적, 윤리적 관점의 의미와 특징을 사례를 통해 파악한다.</p>
+    <p>[10통사1-01-02] 통합적 관점이 요청되는 이유를 도출하고 이를 탐구에 적용한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+
+</div>
+
+<script>
+// ===== 데이터 =====
+const topicData = {
+  coffee: {
+    name: "커피 한 잔의 여행",
+    icon: "☕",
+    temporal: {
+      title: "시간적 관점 — 커피의 역사",
+      subtitle: "수백 년에 걸친 커피의 여정",
+      items: [
+        { era: "9세기", text: "에티오피아 전설 — 염소치기 칼디가 열매를 발견", emoji: "🐐" },
+        { era: "15세기", text: "예멘에서 본격적 음용 시작, 수피즘 수행자들의 각성 음료", emoji: "🕌" },
+        { era: "17세기", text: "유럽 커피하우스 등장 — '페니 대학'이라 불린 시민 토론의 장", emoji: "🏛️" },
+        { era: "19세기", text: "식민지 플랜테이션 확산 — 브라질, 인도네시아 대규모 생산", emoji: "🌿" },
+        { era: "현재", text: "전 세계 하루 30억 잔 소비, 스타벅스 36,000개 매장", emoji: "🏪" },
+        { era: "미래", text: "기후변화로 2050년 재배 가능 지역 50% 감소 전망", emoji: "🌡️" }
+      ]
+    },
+    spatial: {
+      title: "공간적 관점 — 커피의 세계 여정",
+      subtitle: "적도에서 내 책상까지",
+      regions: [
+        { name: "에티오피아·콜롬비아·베트남", role: "원두 재배", detail: "적도 부근 고지대, 연평균 15~24°C", color: "#059669", emoji: "🌱" },
+        { name: "독일·이탈리아", role: "로스팅·가공", detail: "유럽 최대 커피 가공 허브", color: "#D97706", emoji: "🔥" },
+        { name: "미국·한국·일본", role: "소비 시장", detail: "한국: 1인당 연 405잔 (세계 상위)", color: "#2563EB", emoji: "☕" }
+      ],
+      insight: "생산국은 대부분 저소득국, 소비국은 고소득국 → 커피 1잔 4,500원 중 농부 몫은 약 50원(1%)"
+    },
+    social: {
+      title: "사회적 관점 — 커피를 둘러싼 사람들",
+      subtitle: "한 잔의 커피에 연결된 이해관계자들",
+      actors: [
+        { name: "커피 농부", concern: "생계 유지, 기후 위험, 국제 시세에 종속", position: "top", color: "#059669", emoji: "👨‍🌾" },
+        { name: "무역 중개상", concern: "가격 차익, 물류 효율, 품질 관리", position: "right", color: "#D97706", emoji: "🤝" },
+        { name: "카페 바리스타", concern: "최저임금, 감정 노동, 고용 불안정", position: "bottom", color: "#DC2626", emoji: "👩‍🍳" },
+        { name: "소비자 (나)", concern: "가격, 맛, 편의성, 건강", position: "left", color: "#2563EB", emoji: "🧑‍💻" },
+        { name: "다국적 기업", concern: "매출, 브랜드, 시장 점유율", position: "center-right", color: "#7C3AED", emoji: "🏢" }
+      ]
+    },
+    ethical: {
+      title: "윤리적 관점 — 커피의 딜레마",
+      subtitle: "편리함 뒤에 숨겨진 가치 충돌",
+      dilemmas: [
+        {
+          question: "공정무역 커피(6,000원) vs 일반 커피(4,000원)",
+          sideA: { label: "공정무역", value: "정의·공정", desc: "농부에게 정당한 대가를 보장" },
+          sideB: { label: "일반 커피", value: "경제적 합리성", desc: "소비자의 합리적 선택" }
+        },
+        {
+          question: "일회용 컵 vs 텀블러",
+          sideA: { label: "텀블러", value: "환경 보호", desc: "연간 260억 개 일회용 컵 감소" },
+          sideB: { label: "일회용 컵", value: "편의", desc: "위생적, 휴대 간편" }
+        },
+        {
+          question: "커피 농장 아동 노동",
+          sideA: { label: "즉시 금지", value: "아동 인권", desc: "어린이의 교육받을 권리" },
+          sideB: { label: "단계적 개선", value: "경제적 현실", desc: "가계 소득의 유일한 수단인 경우" }
+        }
+      ]
+    }
+  },
+  smartphone: {
+    name: "스마트폰 속 세계",
+    icon: "📱",
+    temporal: {
+      title: "시간적 관점 — 통신의 진화",
+      subtitle: "전화기에서 세상의 창으로",
+      items: [
+        { era: "1876", text: "벨, 최초의 전화기 발명 — 음성 통신의 시작", emoji: "📞" },
+        { era: "1973", text: "모토로라, 최초 휴대전화 시연 — 무게 1.1kg", emoji: "📟" },
+        { era: "2007", text: "아이폰 출시 — 터치스크린 혁명, 스마트폰 시대 개막", emoji: "📱" },
+        { era: "2010s", text: "SNS·유튜브 대중화, 소통·소비·교육 방식 근본적 변화", emoji: "📲" },
+        { era: "현재", text: "전 세계 67억 대, 하루 평균 사용 7시간 (한국 10대)", emoji: "⌚" },
+        { era: "미래", text: "AI 비서, AR 글래스, 뇌-컴퓨터 인터페이스?", emoji: "🥽" }
+      ]
+    },
+    spatial: {
+      title: "공간적 관점 — 스마트폰의 글로벌 공급망",
+      subtitle: "하나의 기기, 30개국의 부품",
+      regions: [
+        { name: "콩고민주공화국", role: "코발트 채굴", detail: "배터리 핵심 원료, 아동 노동 이슈", color: "#DC2626", emoji: "⛏️" },
+        { name: "중국·베트남", role: "부품 조립", detail: "세계 스마트폰의 70% 조립", color: "#D97706", emoji: "🏭" },
+        { name: "미국(실리콘밸리)", role: "설계·소프트웨어", detail: "Apple, Google 등 본사", color: "#2563EB", emoji: "💻" },
+        { name: "한국·대만", role: "반도체·디스플레이", detail: "삼성, TSMC 핵심 부품 제조", color: "#059669", emoji: "🔧" }
+      ],
+      insight: "스마트폰 1대를 만들기 위해 전 세계 30개국 이상의 자원과 노동이 투입된다"
+    },
+    social: {
+      title: "사회적 관점 — 스마트폰을 둘러싼 사람들",
+      subtitle: "광산에서 교실까지",
+      actors: [
+        { name: "광산 노동자", concern: "위험한 환경, 저임금, 건강 피해", position: "top", color: "#DC2626", emoji: "⛏️" },
+        { name: "공장 노동자", concern: "장시간 노동, 유해물질 노출", position: "right", color: "#D97706", emoji: "👷" },
+        { name: "앱 개발자", concern: "플랫폼 수수료 30%, 불안정 수입", position: "bottom", color: "#059669", emoji: "👨‍💻" },
+        { name: "10대 사용자", concern: "중독, 사이버폭력, 비교 문화", position: "left", color: "#2563EB", emoji: "🧑‍🎓" },
+        { name: "부모·교사", concern: "사용 시간 조절, 학습 도구 활용", position: "center-right", color: "#7C3AED", emoji: "👩‍🏫" }
+      ]
+    },
+    ethical: {
+      title: "윤리적 관점 — 스마트폰의 딜레마",
+      subtitle: "연결의 편리함 vs 보이지 않는 대가",
+      dilemmas: [
+        {
+          question: "개인정보 수집 vs 맞춤형 서비스",
+          sideA: { label: "개인정보 보호", value: "프라이버시", desc: "내 데이터는 내 것" },
+          sideB: { label: "맞춤 서비스", value: "편의성", desc: "더 나은 추천과 서비스" }
+        },
+        {
+          question: "분쟁 광물(콩고 코발트) 사용",
+          sideA: { label: "대체 광물 사용", value: "인권", desc: "아동 노동·무력 분쟁 방지" },
+          sideB: { label: "기존 방식 유지", value: "경제적 접근성", desc: "더 저렴한 스마트폰" }
+        },
+        {
+          question: "알고리즘 추천 vs 정보 다양성",
+          sideA: { label: "알고리즘 제한", value: "다양성", desc: "다양한 관점 접할 기회" },
+          sideB: { label: "알고리즘 허용", value: "효율", desc: "내가 원하는 콘텐츠를 빠르게" }
+        }
+      ]
+    }
+  },
+  fashion: {
+    name: "패스트패션의 그림자",
+    icon: "👕",
+    temporal: {
+      title: "시간적 관점 — 패션의 변천사",
+      subtitle: "손바느질에서 초고속 생산까지",
+      items: [
+        { era: "산업혁명", text: "방직기 발명 → 의류 대량생산의 서막", emoji: "🏭" },
+        { era: "1960s", text: "기성복 대중화 — '패션의 민주화' 시작", emoji: "👗" },
+        { era: "2000s", text: "자라·H&M 등장 — 2주마다 신상품, 패스트패션 시대", emoji: "⚡" },
+        { era: "2013", text: "방글라데시 라나플라자 붕괴 — 1,134명 사망, 패스트패션의 민낯", emoji: "🏚️" },
+        { era: "현재", text: "연간 1,000억 벌 생산, 73%가 매립 또는 소각", emoji: "🗑️" },
+        { era: "미래", text: "지속가능 패션, 중고 거래 활성화, 리사이클 소재 확대", emoji: "♻️" }
+      ]
+    },
+    spatial: {
+      title: "공간적 관점 — 옷의 세계 여행",
+      subtitle: "디자인에서 폐기까지",
+      regions: [
+        { name: "방글라데시·캄보디아", role: "봉제·제조", detail: "최저임금 월 약 11만원, 세계 의류 수출 2위", color: "#DC2626", emoji: "🧵" },
+        { name: "인도·중국·미국", role: "원면·합성섬유 생산", detail: "면화 재배에 물 2,700L/1벌 티셔츠", color: "#D97706", emoji: "🌾" },
+        { name: "유럽·한국·일본", role: "디자인·마케팅·소비", detail: "한국 1인당 연 의류 구매 약 70벌", color: "#2563EB", emoji: "🛍️" },
+        { name: "아프리카·동남아", role: "중고의류 수입", detail: "선진국 폐의류의 최종 목적지", color: "#059669", emoji: "📦" }
+      ],
+      insight: "5,000원짜리 티셔츠의 비용 구조 — 봉제 노동자 몫: 약 100원(2%)"
+    },
+    social: {
+      title: "사회적 관점 — 패션을 둘러싼 사람들",
+      subtitle: "옷 한 벌에 연결된 이해관계자들",
+      actors: [
+        { name: "봉제 노동자", concern: "저임금, 안전사고, 초과 노동", position: "top", color: "#DC2626", emoji: "👩‍🔧" },
+        { name: "패션 브랜드", concern: "트렌드 속도, 이윤 극대화, 이미지", position: "right", color: "#D97706", emoji: "🏢" },
+        { name: "10대 소비자", concern: "자기표현, 또래 문화, 가격 민감", position: "bottom", color: "#2563EB", emoji: "🧑‍🎓" },
+        { name: "환경단체", concern: "폐기물, 미세플라스틱, 수질오염", position: "left", color: "#059669", emoji: "🌍" },
+        { name: "중고 플랫폼", concern: "순환경제, 지속가능한 소비 문화", position: "center-right", color: "#7C3AED", emoji: "♻️" }
+      ]
+    },
+    ethical: {
+      title: "윤리적 관점 — 패션의 딜레마",
+      subtitle: "자기표현의 자유 vs 지구의 한계",
+      dilemmas: [
+        {
+          question: "트렌디한 저가 옷 vs 환경 보호",
+          sideA: { label: "지속가능 패션", value: "환경 책임", desc: "패션 산업 = 세계 CO₂ 배출 10%" },
+          sideB: { label: "저가 패션", value: "자기표현", desc: "예산 내 다양한 스타일 시도" }
+        },
+        {
+          question: "저가 의류 생산 vs 노동자 권리",
+          sideA: { label: "공정 임금", value: "노동 인권", desc: "생활 가능한 임금 보장" },
+          sideB: { label: "현행 유지", value: "경제적 접근성", desc: "저소득층도 옷을 살 수 있어야" }
+        },
+        {
+          question: "과소비 문화 vs 개인의 자유",
+          sideA: { label: "소비 절제", value: "공동체 책임", desc: "지구 자원은 유한하다" },
+          sideB: { label: "자유 소비", value: "개인 자유", desc: "무엇을 살지는 내가 정한다" }
+        }
+      ]
+    }
+  }
+};
+
+// ===== 상태 관리 =====
+let currentStep = 0;
+let currentTopic = null;
+let exploredPerspectives = new Set();
+
+// ===== 스텝 이동 =====
+function goToStep(step) {
+  currentStep = step;
+  const sections = ['section-hook', 'section-topics', 'section-perspectives', 'section-integration', 'section-activity'];
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (i === step) {
+      el.classList.remove('hidden');
+      el.classList.add('animate-fadeInUp');
+      setTimeout(() => el.classList.remove('animate-fadeInUp'), 600);
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+
+  // 진행 상태 업데이트
+  document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+    dot.classList.remove('active', 'completed');
+    if (i < step) dot.classList.add('completed');
+    else if (i === step) dot.classList.add('active');
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 주제 선택 =====
+function selectTopic(topicId) {
+  currentTopic = topicId;
+  exploredPerspectives.clear();
+  updateExploreProgress();
+
+  const topic = topicData[topicId];
+  document.getElementById('current-topic-icon').textContent = topic.icon;
+  document.getElementById('current-topic-name').textContent = topic.name;
+
+  // 체크마크 초기화
+  document.querySelectorAll('.check-mark').forEach(el => el.classList.add('hidden'));
+  // 버튼 active 초기화
+  document.querySelectorAll('.perspective-btn').forEach(el => el.classList.remove('active'));
+  // 콘텐츠 초기화
+  document.getElementById('perspective-content').innerHTML = `
+    <div class="text-center text-gray-400">
+      <div class="text-6xl mb-4 animate-float">👆</div>
+      <p class="text-lg">위의 관점 버튼을 클릭해보세요!</p>
+      <p class="text-sm">각 관점이 같은 현상을 어떻게 다르게 보는지 확인합니다</p>
+    </div>`;
+  document.getElementById('integration-btn-area').classList.add('hidden');
+
+  goToStep(2);
+}
+
+// ===== 관점 보기 =====
+function showPerspective(type) {
+  if (!currentTopic) return;
+  const topic = topicData[currentTopic];
+  const container = document.getElementById('perspective-content');
+
+  exploredPerspectives.add(type);
+  updateExploreProgress();
+
+  // 버튼 active 상태
+  document.querySelectorAll('.perspective-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(`btn-${type}`).classList.add('active');
+  document.querySelector(`#btn-${type} .check-mark`).classList.remove('hidden');
+
+  let html = '';
+
+  if (type === 'temporal') {
+    const d = topic.temporal;
+    html = `
+      <div class="animate-fadeIn">
+        <h3 class="text-xl font-bold text-blue-700 mb-1">${d.title}</h3>
+        <p class="text-gray-500 text-sm mb-6">${d.subtitle}</p>
+        <div class="relative pl-8">
+          <div class="absolute left-3 top-0 bottom-0 w-0.5 bg-blue-200"></div>
+          ${d.items.map((item, i) => `
+            <div class="relative mb-5 animate-fadeInUp" style="animation-delay: ${i * 0.1}s; opacity:0; animation-fill-mode:forwards">
+              <div class="absolute -left-5 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs timeline-dot shadow-md">
+                <span class="text-[10px]">${i + 1}</span>
+              </div>
+              <div class="bg-blue-50 rounded-xl p-4 ml-3 hover:bg-blue-100 transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-lg">${item.emoji}</span>
+                  <span class="font-bold text-blue-600 text-sm">${item.era}</span>
+                </div>
+                <p class="text-gray-700 text-sm">${item.text}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-4 p-3 bg-blue-50 rounded-xl border border-blue-200">
+          <p class="text-sm text-blue-700"><strong>💡 시간적 관점의 핵심:</strong> 현재의 모습은 과거의 결과이며, 미래를 만들어가는 과정이다.</p>
+        </div>
+      </div>`;
+  }
+
+  else if (type === 'spatial') {
+    const d = topic.spatial;
+    html = `
+      <div class="animate-fadeIn">
+        <h3 class="text-xl font-bold text-emerald-700 mb-1">${d.title}</h3>
+        <p class="text-gray-500 text-sm mb-6">${d.subtitle}</p>
+        <div class="space-y-3">
+          ${d.regions.map((r, i) => `
+            <div class="flex items-start gap-4 p-4 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition-all animate-slide-left" style="animation-delay:${i*0.15}s; opacity:0; animation-fill-mode:forwards">
+              <div class="text-3xl">${r.emoji}</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-bold text-gray-800">${r.name}</span>
+                  <span class="px-2 py-0.5 text-xs rounded-full text-white" style="background:${r.color}">${r.role}</span>
+                </div>
+                <p class="text-sm text-gray-600">${r.detail}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-4 flex items-center gap-3">
+          ${d.regions.map((r, i) => `
+            <div class="flex items-center gap-1 text-xs">
+              <span>${r.emoji}</span>
+              ${i < d.regions.length - 1 ? '<span class="text-gray-400">→</span>' : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-4 p-3 bg-red-50 rounded-xl border border-red-200">
+          <p class="text-sm text-red-700"><strong>⚡ 핵심 인사이트:</strong> ${d.insight}</p>
+        </div>
+        <div class="mt-3 p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+          <p class="text-sm text-emerald-700"><strong>💡 공간적 관점의 핵심:</strong> 모든 현상은 특정 장소에서 일어나며, 지역 간 연결과 불균형을 만든다.</p>
+        </div>
+      </div>`;
+  }
+
+  else if (type === 'social') {
+    const d = topic.social;
+    html = `
+      <div class="animate-fadeIn">
+        <h3 class="text-xl font-bold text-amber-700 mb-1">${d.title}</h3>
+        <p class="text-gray-500 text-sm mb-6">${d.subtitle}</p>
+        <div class="relative">
+          <!-- 중앙 주제 -->
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-5 py-3 bg-amber-100 rounded-full border-2 border-amber-300">
+              <span class="text-2xl">${topicData[currentTopic].icon}</span>
+              <span class="font-bold text-amber-800">${topicData[currentTopic].name}</span>
+            </div>
+          </div>
+          <!-- 이해관계자 카드 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${d.actors.map((a, i) => `
+              <div class="network-node flex items-start gap-3 p-4 rounded-xl border-2 hover:shadow-md animate-scale-in"
+                   style="border-color: ${a.color}20; background: ${a.color}08; animation-delay:${i*0.1}s; opacity:0; animation-fill-mode:forwards">
+                <div class="text-2xl">${a.emoji}</div>
+                <div>
+                  <div class="font-bold text-gray-800 text-sm">${a.name}</div>
+                  <p class="text-xs text-gray-500 mt-0.5">${a.concern}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
+          <p class="text-sm text-amber-700"><strong>💡 사회적 관점의 핵심:</strong> 하나의 현상에는 다양한 이해관계자가 연결되어 있고, 각자의 입장과 이해가 다르다.</p>
+        </div>
+      </div>`;
+  }
+
+  else if (type === 'ethical') {
+    const d = topic.ethical;
+    html = `
+      <div class="animate-fadeIn">
+        <h3 class="text-xl font-bold text-red-700 mb-1">${d.title}</h3>
+        <p class="text-gray-500 text-sm mb-6">${d.subtitle}</p>
+        <div class="space-y-4">
+          ${d.dilemmas.map((dm, i) => `
+            <div class="dilemma-card bg-gray-50 rounded-xl p-5 border border-gray-200 animate-fadeInUp" style="animation-delay:${i*0.15}s; opacity:0; animation-fill-mode:forwards">
+              <div class="text-center font-bold text-gray-800 mb-4 text-sm">❓ ${dm.question}</div>
+              <div class="flex gap-3">
+                <button onclick="selectSide(this, 'A')" class="flex-1 p-3 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-all text-left group">
+                  <div class="font-bold text-emerald-700 text-sm group-hover:scale-105 transition-transform">${dm.sideA.label}</div>
+                  <div class="text-xs text-emerald-500 mt-1">가치: ${dm.sideA.value}</div>
+                  <div class="text-xs text-gray-500 mt-1">${dm.sideA.desc}</div>
+                </button>
+                <div class="flex items-center text-gray-300 font-bold">VS</div>
+                <button onclick="selectSide(this, 'B')" class="flex-1 p-3 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 transition-all text-left group">
+                  <div class="font-bold text-orange-700 text-sm group-hover:scale-105 transition-transform">${dm.sideB.label}</div>
+                  <div class="text-xs text-orange-500 mt-1">가치: ${dm.sideB.value}</div>
+                  <div class="text-xs text-gray-500 mt-1">${dm.sideB.desc}</div>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-4 p-3 bg-red-50 rounded-xl border border-red-200">
+          <p class="text-sm text-red-700"><strong>💡 윤리적 관점의 핵심:</strong> 사회현상에는 서로 충돌하는 가치가 존재하며, 어떤 가치를 우선할지 판단해야 한다.</p>
+        </div>
+      </div>`;
+  }
+
+  container.innerHTML = html;
+  container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function selectSide(btn, side) {
+  const card = btn.closest('.dilemma-card');
+  card.querySelectorAll('button').forEach(b => {
+    b.classList.remove('ring-2', 'ring-purple-500', 'scale-105');
+  });
+  btn.classList.add('ring-2', 'ring-purple-500', 'scale-105');
+}
+
+// ===== 탐색 진행률 =====
+function updateExploreProgress() {
+  const count = exploredPerspectives.size;
+  const pct = (count / 4) * 100;
+  document.getElementById('explore-progress').style.width = pct + '%';
+  document.getElementById('explore-count').textContent = `${count}/4 관점 탐색`;
+
+  if (count === 4) {
+    document.getElementById('integration-btn-area').classList.remove('hidden');
+    document.getElementById('integration-btn-area').classList.add('animate-fadeInUp');
+  }
+}
+
+// ===== 퍼즐 합치기 =====
+function mergePuzzle() {
+  const area = document.getElementById('puzzle-area');
+  area.classList.add('puzzle-merged');
+
+  // 중앙 아이콘 표시
+  setTimeout(() => {
+    const centerIcon = document.getElementById('center-icon');
+    centerIcon.style.opacity = '1';
+    centerIcon.style.transition = 'all 0.5s ease';
+    centerIcon.style.transform = 'translate(-50%, -50%) scale(1.2)';
+  }, 800);
+
+  // 메시지 표시
+  setTimeout(() => {
+    document.getElementById('integration-message').classList.remove('hidden');
+    document.getElementById('merge-btn').textContent = '✅ 완성!';
+    document.getElementById('merge-btn').disabled = true;
+    document.getElementById('merge-btn').classList.add('opacity-50');
+  }, 1200);
+}
+
+// ===== 사용자 활동지 =====
+function setUserTopic() {
+  const input = document.getElementById('user-topic');
+  const topic = input.value.trim();
+  if (!topic) return;
+
+  document.getElementById('user-topic-display').textContent = `📌 "${topic}"을(를) 4가지 관점으로 분석하기`;
+  document.getElementById('activity-form').classList.remove('hidden');
+  document.getElementById('activity-form').classList.add('animate-fadeInUp');
+}
+
+function printActivity() {
+  window.print();
+}
+
+// ===== 초기화 =====
+function resetAll() {
+  currentTopic = null;
+  exploredPerspectives.clear();
+  document.querySelectorAll('.check-mark').forEach(el => el.classList.add('hidden'));
+  document.getElementById('activity-form').classList.add('hidden');
+  document.getElementById('user-topic').value = '';
+
+  // 퍼즐 초기화
+  const area = document.getElementById('puzzle-area');
+  area.classList.remove('puzzle-merged');
+  const centerIcon = document.getElementById('center-icon');
+  centerIcon.style.opacity = '0';
+  centerIcon.style.transform = 'translate(-50%, -50%) scale(1)';
+  document.getElementById('integration-message').classList.add('hidden');
+  const mergeBtn = document.getElementById('merge-btn');
+  mergeBtn.textContent = '퍼즐 합치기 ▶';
+  mergeBtn.disabled = false;
+  mergeBtn.classList.remove('opacity-50');
+}
+
+// 초기 상태
+goToStep(0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>문화 변동 시뮬레이터 | 통합사회1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes merge { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,0.4)} 50%{box-shadow:0 0 0 12px rgba(139,92,246,0)} }
+  @keyframes slide-in { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .animate-merge { animation: merge 0.6s ease-in-out; }
+  .animate-pulse-ring { animation: pulse 2s ease-in-out infinite; }
+  .animate-slide-in { animation: slide-in 0.4s ease-out forwards; }
+
+  .culture-card { transition: all 0.3s ease; cursor: pointer; }
+  .culture-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+  .culture-card.selected { ring: 3px; transform: scale(1.03); }
+
+  .result-card { transition: all 0.3s ease; cursor: pointer; }
+  .result-card:hover { transform: translateY(-2px); }
+  .result-card.active { box-shadow: 0 0 0 3px rgba(139,92,246,0.5); }
+
+  .gradient-text { background: linear-gradient(135deg, #8B5CF6, #EC4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-violet-50 via-white to-pink-50 min-h-screen">
+
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-violet-50 text-violet-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회1</span><span class="w-1 h-1 bg-violet-400 rounded-full"></span><span>(4) 문화와 다양성</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">
+      🎭 <span class="gradient-text">문화 변동 시뮬레이터</span>
+    </h1>
+    <p class="text-gray-500 text-lg">두 문화가 만나면 어떤 일이 벌어질까?</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">🌐</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 짜장면은 중국 음식일까, 한국 음식일까?</h2>
+      <p class="text-lg text-white/90 mb-2 leading-relaxed">
+        중국의 자장미엔(炸醬麵)이 한국에 와서 <strong>달콤한 춘장 + 양파</strong>로 변신!<br>
+        일본의 라멘도, 미국의 햄버거도 한국에 오면 <strong>완전히 다른 음식</strong>이 됩니다.
+      </p>
+      <p class="text-lg text-white/90 mb-4">
+        <strong>김치버거, 불고기피자, K-POP...</strong><br>
+        문화가 만나면, 전혀 새로운 것이 탄생합니다. 이것이 바로 <strong class="text-yellow-200">문화 변동</strong>입니다.
+      </p>
+      <button onclick="showMain()" class="px-6 py-3 bg-white text-purple-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        문화 변동 실험하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 1: 문화 개념 이해 -->
+  <section id="step1" class="mb-10 hidden">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">📚 Step 1. 문화란 무엇일까?</h2>
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-violet-50 border-2 border-violet-200 rounded-xl p-4 text-center">
+          <div class="text-3xl mb-2">🧠</div>
+          <h4 class="font-bold text-violet-800 mb-1">학습되는 것</h4>
+          <p class="text-sm text-gray-600">타고나는 게 아니라 사회 속에서 배운다</p>
+        </div>
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-4 text-center">
+          <div class="text-3xl mb-2">🤝</div>
+          <h4 class="font-bold text-pink-800 mb-1">공유되는 것</h4>
+          <p class="text-sm text-gray-600">한 사회의 구성원들이 함께 나누는 것</p>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 text-center">
+          <div class="text-3xl mb-2">🔄</div>
+          <h4 class="font-bold text-amber-800 mb-1">변화하는 것</h4>
+          <p class="text-sm text-gray-600">시대와 환경에 따라 끊임없이 변한다</p>
+        </div>
+      </div>
+      <div class="bg-gradient-to-r from-violet-50 to-pink-50 rounded-xl p-4 border border-violet-200">
+        <h4 class="font-bold text-gray-800 mb-2">🔑 문화의 속성</h4>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 bg-violet-100 text-violet-700 rounded-full text-sm font-medium">학습성</span>
+          <span class="px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-sm font-medium">공유성</span>
+          <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm font-medium">변동성</span>
+          <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium">축적성</span>
+          <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">총체성</span>
+        </div>
+      </div>
+    </div>
+    <div class="text-center">
+      <button onclick="showStep2()" class="px-8 py-4 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        문화 변동 유형 알아보기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 문화 변동 유형 -->
+  <section id="step2" class="mb-10 hidden">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">🔬 Step 2. 문화가 만나면 생기는 4가지 결과</h2>
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="result-card bg-white rounded-2xl shadow-lg p-5 border-l-4 border-blue-500 cursor-pointer" onclick="selectResult('acculturation')">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-2xl">🔄</span>
+          <h4 class="font-bold text-gray-900">문화 접변 (Acculturation)</h4>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">한 문화가 다른 문화의 영향을 받아 변화하는 현상</p>
+        <div class="bg-blue-50 rounded-lg p-2"><p class="text-xs text-blue-700">예: 한국의 전통 제사 → 간소화된 추석 차례</p></div>
+      </div>
+      <div class="result-card bg-white rounded-2xl shadow-lg p-5 border-l-4 border-purple-500 cursor-pointer" onclick="selectResult('fusion')">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-2xl">✨</span>
+          <h4 class="font-bold text-gray-900">문화 융합 (Fusion)</h4>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">두 문화가 합쳐져 전혀 새로운 문화가 탄생</p>
+        <div class="bg-purple-50 rounded-lg p-2"><p class="text-xs text-purple-700">예: 한국 음악 + 서양 팝 = K-POP</p></div>
+      </div>
+      <div class="result-card bg-white rounded-2xl shadow-lg p-5 border-l-4 border-red-500 cursor-pointer" onclick="selectResult('assimilation')">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-2xl">⚠️</span>
+          <h4 class="font-bold text-gray-900">문화 동화 (Assimilation)</h4>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">한쪽 문화가 다른 쪽에 흡수되어 사라짐</p>
+        <div class="bg-red-50 rounded-lg p-2"><p class="text-xs text-red-700">예: 일제강점기 한국어 사용 금지 → 강제 동화</p></div>
+      </div>
+      <div class="result-card bg-white rounded-2xl shadow-lg p-5 border-l-4 border-emerald-500 cursor-pointer" onclick="selectResult('coexistence')">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-2xl">🤝</span>
+          <h4 class="font-bold text-gray-900">문화 병존 (Coexistence)</h4>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">서로 다른 문화가 각자의 정체성을 유지하며 공존</p>
+        <div class="bg-emerald-50 rounded-lg p-2"><p class="text-xs text-emerald-700">예: 캐나다의 다문화주의 정책</p></div>
+      </div>
+    </div>
+    <div id="result-detail" class="bg-white rounded-2xl shadow-lg p-6 mb-6 hidden">
+      <!-- JS renders detail -->
+    </div>
+    <div class="text-center">
+      <button onclick="showStep3()" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        🧪 문화 변동 실험실 가기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 문화 변동 실험실 -->
+  <section id="step3" class="mb-10 hidden">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">🧪 Step 3. 문화 변동 실험실</h2>
+    <p class="text-gray-500 mb-4 text-sm">두 문화를 선택하고 '문화 접촉!' 버튼을 누르면 어떤 변동이 일어나는지 확인해보세요.</p>
+
+    <div class="grid md:grid-cols-7 gap-4 mb-6 items-center">
+      <!-- 문화 A 선택 -->
+      <div class="md:col-span-3">
+        <h4 class="font-bold text-gray-800 mb-2 text-sm">🅰️ 문화 A 선택</h4>
+        <div class="space-y-2" id="culture-a-list">
+          <!-- JS -->
+        </div>
+      </div>
+
+      <!-- 접촉 버튼 -->
+      <div class="md:col-span-1 text-center">
+        <button onclick="contactCultures()" id="contact-btn"
+                class="w-16 h-16 bg-gradient-to-br from-violet-500 to-pink-500 text-white rounded-full text-2xl font-bold shadow-xl hover:scale-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled>
+          💥
+        </button>
+        <p class="text-xs text-gray-400 mt-1">문화 접촉!</p>
+      </div>
+
+      <!-- 문화 B 선택 -->
+      <div class="md:col-span-3">
+        <h4 class="font-bold text-gray-800 mb-2 text-sm">🅱️ 문화 B 선택</h4>
+        <div class="space-y-2" id="culture-b-list">
+          <!-- JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 패널 -->
+    <div id="contact-result" class="hidden">
+      <!-- JS renders result -->
+    </div>
+
+    <div class="text-center mt-6">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 문화 다양성 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 + 활동지 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 문화 변동과 다양성의 의미</h2>
+
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-violet-50 rounded-xl p-5 border border-violet-200">
+          <h4 class="font-bold text-violet-800 mb-2">🔄 문화 변동의 원인</h4>
+          <ul class="text-sm text-gray-700 space-y-1">
+            <li>• <strong>내재적 변동</strong>: 발명, 발견 (예: 한글 창제)</li>
+            <li>• <strong>외재적 변동</strong>: 전파, 자극 전파, 직접 전파</li>
+            <li>• <strong>강제적 변동</strong>: 식민지배, 문화 제국주의</li>
+          </ul>
+        </div>
+        <div class="bg-pink-50 rounded-xl p-5 border border-pink-200">
+          <h4 class="font-bold text-pink-800 mb-2">🌈 문화 다양성이 중요한 이유</h4>
+          <ul class="text-sm text-gray-700 space-y-1">
+            <li>• 다양한 관점 → <strong>창의적 해결책</strong></li>
+            <li>• 문화적 권리 = <strong>인간의 기본 권리</strong></li>
+            <li>• 획일화 → <strong>인류 문화 자산 손실</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-violet-50 to-pink-50 border-2 border-violet-200 rounded-xl p-5">
+        <h4 class="font-bold text-gray-800 mb-3">⚖️ 문화를 바라보는 올바른 태도</h4>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm text-gray-700"><strong>문화 상대주의</strong>: 각 문화를 그 사회의 맥락에서 이해</span></div>
+          <div class="flex items-start gap-2"><span>❌</span><span class="text-sm text-gray-700"><strong>자문화 중심주의</strong>: 자기 문화만 우월하다고 판단</span></div>
+          <div class="flex items-start gap-2"><span>❌</span><span class="text-sm text-gray-700"><strong>문화 사대주의</strong>: 다른 문화를 무조건 우월하다고 판단</span></div>
+          <div class="flex items-start gap-2"><span>⚠️</span><span class="text-sm text-gray-700"><strong>극단적 상대주의</strong>: 보편적 인권을 침해하는 문화까지 용인</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 활동지 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 나의 문화 변동 분석</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">1. 내 일상에서 찾을 수 있는 문화 변동 사례 2가지</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-violet-400" placeholder="예: 크리스마스(서양 문화) + 한국식 치킨 파티 = 문화 융합"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">2. 사라져가는 문화를 보존해야 할까? 나의 생각은?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-violet-400" placeholder="문화 다양성 보존 vs 자연스러운 변화..."></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">3. 문화 상대주의의 한계는 어디까지? (보편적 인권과의 충돌)</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-violet-400" placeholder="예: 명예살인, 아동 노동 등 보편적 인권을 침해하는 문화..."></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-violet-600 text-white font-bold rounded-xl hover:bg-violet-700">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사1-04-01] 문화의 의미와 특징을 이해하고, 다양한 문화를 존중하는 태도를 기른다.</p>
+    <p>[10통사1-04-02] 문화 변동의 다양한 양상을 사례를 통해 분석한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const cultures = [
+  { id: 'korean', name: '한국 전통문화', emoji: '🇰🇷', color: 'blue',
+    elements: ['한복', '김치', '온돌', '한글', '사물놀이', '제사', '한옥'] },
+  { id: 'western', name: '서양 문화', emoji: '🇺🇸', color: 'red',
+    elements: ['청바지', '햄버거', '크리스마스', '영어', '팝음악', '할로윈', '양식주택'] },
+  { id: 'japanese', name: '일본 문화', emoji: '🇯🇵', color: 'pink',
+    elements: ['기모노', '라멘', '다다미', '일본어', 'J-POP', '마츠리', '목조건축'] },
+  { id: 'chinese', name: '중국 문화', emoji: '🇨🇳', color: 'amber',
+    elements: ['치파오', '자장면', '풍수지리', '한자', '경극', '춘절', '중국식건축'] },
+  { id: 'indian', name: '인도 문화', emoji: '🇮🇳', color: 'orange',
+    elements: ['사리', '커리', '요가', '힌디어', '볼리우드', '디왈리', '타지마할양식'] },
+  { id: 'african', name: '아프리카 문화', emoji: '🌍', color: 'emerald',
+    elements: ['전통의상', '우갈리', '드럼리듬', '스와힐리어', '아프로비트', '부족축제', '진흙건축'] }
+];
+
+const contactResults = {
+  'korean-western': {
+    type: '문화 융합',
+    emoji: '✨',
+    color: 'purple',
+    title: '한국 × 서양 = K-Culture!',
+    examples: [
+      { before: '한국 음악 + 서양 팝', after: 'K-POP (BTS, 블랙핑크)', type: 'fusion' },
+      { before: '한복 + 현대 패션', after: '생활한복, 퓨전한복', type: 'fusion' },
+      { before: '김치 + 햄버거', after: '김치버거, 불고기피자', type: 'fusion' },
+      { before: '크리스마스 + 한국', after: '치킨+크리스마스 문화', type: 'acculturation' }
+    ],
+    insight: 'K-POP은 한국적 감성(칼군무, 팬문화)과 서양 음악(힙합, EDM)이 융합된 대표적 사례. 원래의 문화를 넘어선 새로운 가치를 창출했습니다.'
+  },
+  'korean-japanese': {
+    type: '문화 접변 & 병존',
+    emoji: '🔄',
+    color: 'blue',
+    title: '한국 × 일본 = 복잡한 문화 교류',
+    examples: [
+      { before: '일본 라멘 → 한국', after: '한국식 라멘 (라면)', type: 'acculturation' },
+      { before: '일제강점기 문화 억압', after: '한국어 금지, 창씨개명', type: 'assimilation' },
+      { before: '만화/애니메이션 문화', after: '한국 웹툰 + 일본 만화 공존', type: 'coexistence' },
+      { before: '식문화 교류', after: '김밥(한국) vs 노리마키(일본) 공존', type: 'coexistence' }
+    ],
+    insight: '역사적으로 강제 동화(일제강점기)와 자발적 교류(현대)가 공존하는 복잡한 관계. 같은 두 문화의 만남도 맥락에 따라 전혀 다른 결과를 낳습니다.'
+  },
+  'korean-chinese': {
+    type: '문화 접변',
+    emoji: '🔄',
+    color: 'amber',
+    title: '한국 × 중국 = 오랜 교류의 변용',
+    examples: [
+      { before: '중국 자장미엔 → 한국', after: '한국식 짜장면 (달콤한 춘장)', type: 'acculturation' },
+      { before: '한자 → 한국', after: '한국식 한자어 사용 (한자+한글)', type: 'acculturation' },
+      { before: '풍수지리 → 한국', after: '한국 전통 건축의 배산임수', type: 'fusion' },
+      { before: '유교 문화 → 한국', after: '한국식 유교 (제사, 효도 문화)', type: 'acculturation' }
+    ],
+    insight: '수천 년간의 교류로 중국 문화 요소가 한국에 유입되었지만, 한국적 맥락에서 독자적으로 변용되어 원래와는 다른 형태로 정착했습니다.'
+  },
+  'western-indian': {
+    type: '문화 병존 & 융합',
+    emoji: '🤝',
+    color: 'emerald',
+    title: '서양 × 인도 = 다양성의 만남',
+    examples: [
+      { before: '인도 요가 + 서양 피트니스', after: '핫요가, 파워요가', type: 'fusion' },
+      { before: '인도 영화 + 서양 뮤지컬', after: '볼리우드 스타일', type: 'fusion' },
+      { before: '영어 + 힌디어', after: '힌글리쉬 (Hinglish)', type: 'fusion' },
+      { before: '영국 식민지배 기간', after: '인도 전통문화 병존 유지', type: 'coexistence' }
+    ],
+    insight: '영국 식민지배 시기에도 인도 고유 문화(카스트, 힌두교, 전통의상)가 소멸되지 않고 병존한 것은 인도 문화의 깊은 뿌리를 보여줍니다.'
+  },
+  'western-african': {
+    type: '문화 동화 & 융합',
+    emoji: '⚠️',
+    color: 'red',
+    title: '서양 × 아프리카 = 식민지배의 그림자',
+    examples: [
+      { before: '유럽 식민지배 → 아프리카', after: '부족어 약화, 공용어 영어/불어', type: 'assimilation' },
+      { before: '아프리카 리듬 + 서양 음악', after: '재즈, 블루스, 힙합 탄생', type: 'fusion' },
+      { before: '전통 종교 + 기독교', after: '아프리카식 기독교 (토착화)', type: 'fusion' },
+      { before: '전통 의상 + 서양 패션', after: '아프리카 프린트 현대 패션', type: 'fusion' }
+    ],
+    insight: '식민지배로 인한 강제 동화의 아픔이 있지만, 동시에 아프리카 음악이 전 세계 대중음악(재즈, 힙합)의 뿌리가 된 것처럼 문화는 일방적이지 않습니다.'
+  },
+  'japanese-western': {
+    type: '문화 접변',
+    emoji: '🔄',
+    color: 'pink',
+    title: '일본 × 서양 = 메이지 유신의 변용',
+    examples: [
+      { before: '서양 양복 + 일본 미학', after: '일본 패션 브랜드 (유니클로, 꼼데가르송)', type: 'fusion' },
+      { before: '서양 빵 → 일본', after: '일본식 빵 (카레빵, 멜론빵, 식빵문화)', type: 'acculturation' },
+      { before: '만화 → 세계', after: '일본 만화가 전 세계로 역전파', type: 'acculturation' },
+      { before: '메이지 유신 (1868)', after: '서양 기술 수용 + 일본 전통 유지', type: 'coexistence' }
+    ],
+    insight: '일본은 메이지 유신 이후 서양 문명을 적극 수용하면서도 전통(천황제, 신도, 전통예술)을 유지하는 \'화혼양재(和魂洋才)\'를 추구했습니다.'
+  }
+};
+
+let selectedA = null;
+let selectedB = null;
+
+function initCultureLists() {
+  const listA = document.getElementById('culture-a-list');
+  const listB = document.getElementById('culture-b-list');
+  listA.innerHTML = cultures.map(c => `
+    <button class="culture-card w-full flex items-center gap-2 p-2.5 bg-gray-50 rounded-xl border-2 border-transparent text-left text-sm"
+            onclick="selectCulture('a','${c.id}')" id="culture-a-${c.id}">
+      <span class="text-xl">${c.emoji}</span>
+      <span class="font-bold text-gray-800">${c.name}</span>
+    </button>
+  `).join('');
+  listB.innerHTML = cultures.map(c => `
+    <button class="culture-card w-full flex items-center gap-2 p-2.5 bg-gray-50 rounded-xl border-2 border-transparent text-left text-sm"
+            onclick="selectCulture('b','${c.id}')" id="culture-b-${c.id}">
+      <span class="text-xl">${c.emoji}</span>
+      <span class="font-bold text-gray-800">${c.name}</span>
+    </button>
+  `).join('');
+}
+
+function selectCulture(side, id) {
+  if (side === 'a') {
+    selectedA = id;
+    document.querySelectorAll('#culture-a-list .culture-card').forEach(el => {
+      el.classList.remove('border-violet-400', 'bg-violet-50');
+      el.classList.add('border-transparent');
+    });
+    document.getElementById(`culture-a-${id}`).classList.remove('border-transparent');
+    document.getElementById(`culture-a-${id}`).classList.add('border-violet-400', 'bg-violet-50');
+  } else {
+    selectedB = id;
+    document.querySelectorAll('#culture-b-list .culture-card').forEach(el => {
+      el.classList.remove('border-pink-400', 'bg-pink-50');
+      el.classList.add('border-transparent');
+    });
+    document.getElementById(`culture-b-${id}`).classList.remove('border-transparent');
+    document.getElementById(`culture-b-${id}`).classList.add('border-pink-400', 'bg-pink-50');
+  }
+  const btn = document.getElementById('contact-btn');
+  btn.disabled = !(selectedA && selectedB && selectedA !== selectedB);
+}
+
+function contactCultures() {
+  if (!selectedA || !selectedB || selectedA === selectedB) return;
+
+  const key1 = `${selectedA}-${selectedB}`;
+  const key2 = `${selectedB}-${selectedA}`;
+  const result = contactResults[key1] || contactResults[key2];
+
+  const cA = cultures.find(c => c.id === selectedA);
+  const cB = cultures.find(c => c.id === selectedB);
+
+  const panel = document.getElementById('contact-result');
+  panel.classList.remove('hidden');
+
+  if (!result) {
+    panel.innerHTML = `
+      <div class="bg-white rounded-2xl shadow-lg p-6 animate-slide-in">
+        <h3 class="text-lg font-bold text-gray-900 mb-3">${cA.emoji} ${cA.name} × ${cB.emoji} ${cB.name}</h3>
+        <div class="bg-violet-50 rounded-xl p-4">
+          <p class="text-sm text-gray-700">이 조합의 상세 사례는 아직 준비 중입니다. 하지만 모든 문화의 만남에서는 <strong>접변, 융합, 동화, 병존</strong> 중 하나 이상이 일어납니다!</p>
+          <p class="text-sm text-gray-600 mt-2">💡 이 두 문화가 만나면 어떤 변동이 일어날지 직접 상상해보세요!</p>
+        </div>
+      </div>
+    `;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const typeColors = { fusion: 'purple', acculturation: 'blue', assimilation: 'red', coexistence: 'emerald' };
+  const typeLabels = { fusion: '융합', acculturation: '접변', assimilation: '동화', coexistence: '병존' };
+
+  panel.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-lg p-6 animate-slide-in">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl animate-merge">${result.emoji}</span>
+        <div>
+          <span class="px-2 py-0.5 bg-${result.color}-100 text-${result.color}-700 rounded-full text-xs font-bold">${result.type}</span>
+          <h3 class="text-lg font-bold text-gray-900">${result.title}</h3>
+        </div>
+      </div>
+      <div class="space-y-3 mb-4">
+        ${result.examples.map((ex, i) => `
+          <div class="flex items-center gap-3 bg-gray-50 rounded-xl p-3 animate-slide-in" style="animation-delay:${i*0.1}s">
+            <div class="flex-1">
+              <p class="text-sm text-gray-500">${ex.before}</p>
+            </div>
+            <span class="text-xl">→</span>
+            <div class="flex-1">
+              <p class="text-sm font-bold text-gray-800">${ex.after}</p>
+              <span class="px-1.5 py-0.5 bg-${typeColors[ex.type]}-100 text-${typeColors[ex.type]}-700 rounded text-[10px] font-bold">${typeLabels[ex.type]}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="bg-gradient-to-r from-violet-50 to-pink-50 rounded-xl p-4 border border-violet-200">
+        <p class="text-sm text-gray-700">💡 <strong>핵심 인사이트:</strong> ${result.insight}</p>
+      </div>
+    </div>
+  `;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+const resultDetails = {
+  acculturation: {
+    title: '문화 접변 (Acculturation)',
+    emoji: '🔄',
+    color: 'blue',
+    desc: '한 문화가 다른 문화와 접촉하여 변화하는 현상. 원래 문화의 기본 틀은 유지하면서 부분적으로 변함.',
+    examples: ['한국의 짜장면 (중국 자장미엔의 한국식 변형)', '일본식 카레 (인도 커리의 일본식 변형)', '한국의 추석 (농경 축제 + 현대적 가족 행사)'],
+    diagram: 'A 문화 ──접촉──▶ A\' 문화 (변형된 A)'
+  },
+  fusion: {
+    title: '문화 융합 (Fusion)',
+    emoji: '✨',
+    color: 'purple',
+    desc: '두 문화 요소가 결합하여 어느 쪽에도 없던 완전히 새로운 문화가 탄생.',
+    examples: ['K-POP (한국 감성 + 서양 팝 + 독자적 팬문화)', '퓨전 한식 (한국 식재료 + 서양 조리법)', '재즈 (아프리카 리듬 + 유럽 악기 + 미국 블루스)'],
+    diagram: 'A + B ──융합──▶ C (전혀 새로운 문화)'
+  },
+  assimilation: {
+    title: '문화 동화 (Assimilation)',
+    emoji: '⚠️',
+    color: 'red',
+    desc: '약한 쪽의 문화가 강한 쪽에 흡수되어 고유 정체성을 잃는 것. 종종 권력 관계가 작용.',
+    examples: ['일제강점기 한국어 사용 금지, 창씨개명', '아메리카 원주민 문화의 소멸', '소수 민족의 언어 소멸 (유네스코: 2주에 1개 언어 소멸)'],
+    diagram: 'A + B ──동화──▶ A (B가 소멸)'
+  },
+  coexistence: {
+    title: '문화 병존 (Coexistence)',
+    emoji: '🤝',
+    color: 'emerald',
+    desc: '서로 다른 문화가 각각의 정체성을 유지하며 한 사회 안에서 공존.',
+    examples: ['캐나다의 다문화주의 (영어권+불어권+원주민+이민)', '싱가포르 (중국+말레이+인도+서양 문화 공존)', '한국의 이태원/이슬람 사원 (한국 문화+이슬람 문화)'],
+    diagram: 'A + B ──병존──▶ A + B (각각 유지)'
+  }
+};
+
+function selectResult(type) {
+  document.querySelectorAll('.result-card').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const d = resultDetails[type];
+  const panel = document.getElementById('result-detail');
+  panel.classList.remove('hidden');
+  panel.innerHTML = `
+    <div class="animate-slide-in">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${d.emoji}</span>
+        <h3 class="text-lg font-bold text-gray-900">${d.title}</h3>
+      </div>
+      <p class="text-sm text-gray-600 mb-4">${d.desc}</p>
+      <div class="bg-${d.color}-50 rounded-xl p-4 mb-4 font-mono text-center text-sm font-bold text-${d.color}-700">
+        ${d.diagram}
+      </div>
+      <h5 class="font-bold text-gray-800 text-sm mb-2">📌 실제 사례</h5>
+      <ul class="space-y-1">
+        ${d.examples.map(ex => `<li class="text-sm text-gray-600 flex items-start gap-2"><span>•</span><span>${ex}</span></li>`).join('')}
+      </ul>
+    </div>
+  `;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('step1').classList.remove('hidden');
+  document.getElementById('step1').classList.add('animate-fadeInUp');
+}
+
+function showStep2() {
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.remove('hidden');
+  document.getElementById('step2').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showStep3() {
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.remove('hidden');
+  document.getElementById('step3').classList.add('animate-fadeInUp');
+  initCultureLists();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showSummary() {
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

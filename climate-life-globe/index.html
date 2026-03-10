@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기후-생활 인터랙티브 지구본 | 통합사회1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes spin-globe { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.7} }
+  @keyframes slide-up { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+
+  .region-card { transition: all 0.3s ease; cursor: pointer; }
+  .region-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+  .region-card.active { ring: 3px; transform: scale(1.02); }
+
+  .layer-tab { transition: all 0.3s ease; }
+  .layer-tab.active { transform: translateY(-2px); }
+
+  .globe-dot { transition: all 0.3s ease; cursor: pointer; }
+  .globe-dot:hover { transform: scale(1.5); }
+  .globe-dot.active { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+  .perspective-toggle { transition: all 0.3s ease; }
+  .perspective-toggle.active { box-shadow: 0 0 0 3px rgba(139,92,246,0.4); }
+
+  .gradient-text { background: linear-gradient(135deg, #10B981, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .info-panel { animation: slide-up 0.4s ease-out; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-white to-emerald-50 min-h-screen">
+
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회1</span><span class="w-1 h-1 bg-emerald-400 rounded-full"></span><span>(3) 자연환경과 인간</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">
+      🌍 <span class="gradient-text">기후-생활 인터랙티브 지구본</span>
+    </h1>
+    <p class="text-gray-500 text-lg">자연환경은 인간의 삶을 어떻게 만들어왔을까?</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-sky-500 via-teal-500 to-emerald-600 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">🌏</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 같은 지구인데, 왜 이렇게 다를까?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        사하라 사막의 투아레그족은 <strong>온몸을 감싸는 청색 옷</strong>을 입고,<br>
+        열대우림의 아마존 원주민은 <strong>최소한의 옷</strong>으로 생활하며,<br>
+        북극의 이누이트족은 <strong>순록 가죽</strong>으로 보온합니다.<br>
+        한국인은 사계절에 맞춰 <strong>옷장을 4번</strong> 바꾸죠.
+      </p>
+      <p class="text-xl font-bold text-yellow-200 mb-4">
+        기후가 다르면, 삶의 모든 것이 달라집니다.
+      </p>
+      <button onclick="showMain()" class="px-6 py-3 bg-white text-teal-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        세계 기후와 생활 탐색하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN: 지구본 + 정보 패널 -->
+  <section id="main" class="mb-10 hidden">
+    <!-- 레이어 탭 -->
+    <div class="flex flex-wrap gap-2 mb-4">
+      <button class="layer-tab active px-4 py-2 bg-sky-500 text-white font-bold rounded-xl text-sm shadow-md" onclick="setLayer('climate')" id="tab-climate">🌡️ 기후</button>
+      <button class="layer-tab px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm" onclick="setLayer('terrain')" id="tab-terrain">⛰️ 지형</button>
+      <button class="layer-tab px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm" onclick="setLayer('life')" id="tab-life">🏠 생활양식</button>
+      <button class="layer-tab px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-xl text-sm" onclick="setLayer('issue')" id="tab-issue">⚠️ 환경문제</button>
+    </div>
+
+    <div class="grid md:grid-cols-5 gap-4">
+      <!-- 지구본 (지역 선택) -->
+      <div class="md:col-span-2">
+        <div class="bg-white rounded-2xl shadow-lg p-5">
+          <h3 class="font-bold text-gray-800 mb-3 text-sm">🌍 지역을 선택하세요</h3>
+          <div class="space-y-2" id="region-list">
+            <!-- JS -->
+          </div>
+        </div>
+
+        <!-- 관점 전환 -->
+        <div class="mt-4 bg-white rounded-2xl shadow-lg p-4">
+          <h4 class="font-bold text-gray-800 mb-2 text-sm">🔄 관점 전환</h4>
+          <div class="flex gap-2">
+            <button class="perspective-toggle active flex-1 px-3 py-2 bg-blue-100 text-blue-700 font-bold rounded-lg text-xs" onclick="setPerspective('human')" id="persp-human">
+              🧑 인간중심주의
+            </button>
+            <button class="perspective-toggle flex-1 px-3 py-2 bg-green-100 text-green-700 font-bold rounded-lg text-xs" onclick="setPerspective('eco')" id="persp-eco">
+              🌱 생태중심주의
+            </button>
+          </div>
+          <p id="perspective-desc" class="text-xs text-gray-500 mt-2">인간의 필요와 편의를 중심으로 자연환경을 바라봅니다.</p>
+        </div>
+      </div>
+
+      <!-- 정보 패널 -->
+      <div class="md:col-span-3">
+        <div id="info-panel" class="bg-white rounded-2xl shadow-lg p-6 min-h-[400px]">
+          <div class="text-center text-gray-400 mt-16">
+            <div class="text-6xl mb-4 animate-float">👈</div>
+            <p class="text-lg">왼쪽에서 지역을 선택하세요</p>
+            <p class="text-sm">기후→지형→생활양식→환경문제를 순서대로 탐색합니다</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 종합 버튼 -->
+    <div class="text-center mt-6">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 자연환경과 인간의 관계 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 자연환경과 인간의 관계</h2>
+
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-sky-50 rounded-xl p-5 text-center border border-sky-200">
+          <div class="text-3xl mb-2">🌡️→🏠</div>
+          <h4 class="font-bold text-sky-800 mb-1">자연 → 인간</h4>
+          <p class="text-sm text-sky-600">기후와 지형이 의식주, 경제활동, 문화를 결정</p>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-5 text-center border border-amber-200">
+          <div class="text-3xl mb-2">🏗️→🌍</div>
+          <h4 class="font-bold text-amber-800 mb-1">인간 → 자연</h4>
+          <p class="text-sm text-amber-600">개발과 산업화가 기후변화, 환경 파괴를 초래</p>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-5 text-center border border-emerald-200">
+          <div class="text-3xl mb-2">🤝🌱</div>
+          <h4 class="font-bold text-emerald-800 mb-1">공존의 길</h4>
+          <p class="text-sm text-emerald-600">생태시민으로서 환경 문제 해결에 참여하고 실천</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-xl p-5">
+        <h4 class="font-bold text-emerald-800 mb-3">🌱 생태시민의 자세</h4>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm text-gray-700">자연환경에 대한 <strong>인간중심주의</strong>와 <strong>생태중심주의</strong>를 모두 이해하고 비교한다</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm text-gray-700">환경 문제 해결을 위한 <strong>정부·시민사회·기업</strong>의 다양한 노력을 조사한다</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm text-gray-700">일상 속에서 <strong>생태적 실천</strong>을 구체적으로 실행한다</span></div>
+          <div class="flex items-start gap-2"><span>✅</span><span class="text-sm text-gray-700"><strong>지역→국가→세계</strong> 수준에서 환경 문제를 통합적으로 이해한다</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 활동지 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 나의 생태시민 실천 계획</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">1. 가장 인상 깊었던 지역과 그 이유는?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder="탐색 중 가장 인상 깊었던 지역과 이유..."></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">2. 인간중심주의 vs 생태중심주의, 나의 생각은?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder="두 관점을 비교하고 나의 입장..."></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">3. 내가 실천할 수 있는 환경 보호 활동 3가지</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder="구체적인 실천 방안..."></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사1-03-01] 자연환경이 인간의 생활에 미치는 영향에 관한 과거와 현재의 사례를 조사하여 분석한다.</p>
+    <p>[10통사1-03-02] 자연에 대한 인간의 다양한 관점을 사례를 통해 비교한다.</p>
+    <p>[10통사1-03-03] 환경 문제 해결을 위한 다양한 노력을 조사하고, 생태시민으로서 실천 방안을 모색한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const regions = [
+  {
+    id: 'tropical', name: '열대 우림', emoji: '🌴', location: '아마존·동남아·콩고',
+    color: 'emerald',
+    climate: { type: '열대 기후 (Af)', temp: '연평균 25~28°C', rain: '연강수량 2,000mm 이상', feature: '연중 고온다습, 뚜렷한 건기·우기' },
+    terrain: { type: '밀림·저지대', feature: '울창한 열대우림, 넓은 하천', soil: '라테라이트(적색토)', biodiversity: '전 세계 생물 종의 50% 이상 서식' },
+    life: {
+      housing: '고상식 가옥 (습기·벌레 방지), 통풍 구조',
+      food: '카사바·바나나·열대과일 중심, 화전 농업',
+      clothing: '가볍고 통풍이 잘 되는 의복',
+      economy: '열대 과일·목재·고무 수출, 관광업',
+      culture: '자연 숭배, 공동체 중심의 삶'
+    },
+    issue: {
+      human: '열대우림 개발(목재·농지)로 경제 성장 가능, 하지만 생물다양성 파괴',
+      eco: '열대우림은 "지구의 허파" — 매년 축구장 10만 개 면적 파괴',
+      action: '열대우림 보호 국제 협약, 지속가능한 벌목 인증(FSC), 원주민 토지권 보장'
+    }
+  },
+  {
+    id: 'desert', name: '건조 사막', emoji: '🏜️', location: '사하라·아라비아·고비',
+    color: 'amber',
+    climate: { type: '건조 기후 (BW)', temp: '낮 50°C↑, 밤 0°C↓ (일교차 極심)', rain: '연강수량 250mm 미만', feature: '극심한 일교차, 희박한 강수' },
+    terrain: { type: '사막·사구', feature: '모래사막, 자갈사막, 암석사막', soil: '건조하고 척박, 오아시스 주변만 비옥', biodiversity: '극한 환경 적응 동식물 (선인장, 낙타)' },
+    life: {
+      housing: '두꺼운 흙벽 (단열), 평지붕, 작은 창문',
+      food: '대추야자, 유제품, 관개 농업 (오아시스)',
+      clothing: '긴 옷으로 자외선 차단, 밝은 색상으로 열 반사',
+      economy: '유목, 오아시스 농업, 석유·관광',
+      culture: '유목 전통, 물에 대한 깊은 존중, 별자리 항해술'
+    },
+    issue: {
+      human: '석유 개발로 경제 급성장, 도시화 가속 (두바이) → 물 부족 심화',
+      eco: '사막화 확대 — 매년 1,200만 헥타르 사막 확장, 기후변화로 가속',
+      action: '아프리카 녹색장벽 프로젝트, 태양광 에너지 활용, 해수 담수화 기술'
+    }
+  },
+  {
+    id: 'monsoon', name: '온대 계절풍', emoji: '🌸', location: '한국·일본·중국 동부',
+    color: 'pink',
+    climate: { type: '온대 계절풍 기후 (Cwa/Cfa)', temp: '여름 25~35°C, 겨울 -10~5°C', rain: '연강수량 1,000~1,500mm (여름 집중)', feature: '사계절 뚜렷, 여름 고온다습·겨울 한랭건조' },
+    terrain: { type: '산지·평야·해안', feature: '산이 70%(한국), 해안 저지대에 농업', soil: '비옥한 충적평야', biodiversity: '계절별 다양한 동식물' },
+    life: {
+      housing: '온돌(난방)+마루(통풍) 겸비, 사계절 대응 구조',
+      food: '쌀 중심, 사계절 농업, 김장(겨울 대비 발효식품)',
+      clothing: '계절별 의복 교체 (한복의 겹옷/홑옷)',
+      economy: '벼농사 중심 → 제조업 강국으로 변화',
+      culture: '절기 문화, 사계절 축제, 자연 감상 전통'
+    },
+    issue: {
+      human: '산업화·도시화로 대기오염, 미세먼지, 녹지 감소',
+      eco: '기후변화로 사계절 패턴 변화 — 봄·가을 단축, 폭염·한파 증가',
+      action: '탄소중립 2050 선언, 재생에너지 전환, 도시 녹지 확대'
+    }
+  },
+  {
+    id: 'tundra', name: '한대 툰드라', emoji: '🧊', location: '시베리아·캐나다 북부·그린란드',
+    color: 'sky',
+    climate: { type: '한대 기후 (ET)', temp: '연평균 -20~-5°C, 겨울 -50°C↓', rain: '연강수량 200mm 미만 (눈)', feature: '극한의 추위, 영구동토층, 백야·극야' },
+    terrain: { type: '동토·평원', feature: '영구동토층 위 이끼·지의류', soil: '영구동토(1년 내내 얼어있는 땅)', biodiversity: '순록, 북극곰, 북극여우 등 극지 생물' },
+    life: {
+      housing: '이글루(임시), 순록 가죽 천막(척), 현대식 단열 주택',
+      food: '순록 고기, 물고기, 해양 포유류 (생식 전통)',
+      clothing: '순록·물범 가죽, 여러 겹 보온',
+      economy: '순록 유목, 어업, 광물 자원 채굴',
+      culture: '정령 숭배, 구전 전통, 자연과의 깊은 유대'
+    },
+    issue: {
+      human: '자원 개발(석유·가스) 기회 vs 원주민 삶의 터전 파괴',
+      eco: '영구동토층 해동 → 메탄 방출 → 기후변화 가속 (악순환)',
+      action: '북극 환경 보호 조약, 원주민 권리 보장, 온실가스 감축'
+    }
+  },
+  {
+    id: 'mediterranean', name: '지중해성 기후', emoji: '🫒', location: '남유럽·캘리포니아·호주 남부',
+    color: 'orange',
+    climate: { type: '지중해성 기후 (Cs)', temp: '여름 25~35°C (건조), 겨울 10~15°C (습윤)', rain: '연강수량 500~800mm (겨울 집중)', feature: '여름 건조·겨울 온난습윤, 일조량 풍부' },
+    terrain: { type: '해안·구릉', feature: '석회암 지형, 해안 절벽', soil: '테라로사(석회암 붉은 흙)', biodiversity: '올리브, 코르크나무, 포도나무 등 경엽수림' },
+    life: {
+      housing: '흰색 벽+파란 지붕 (열 반사+방수), 안뜰 구조',
+      food: '올리브유·포도주·치즈 중심 (지중해 식단)',
+      clothing: '밝고 가벼운 소재, 넓은 모자 (강렬한 햇빛 대비)',
+      economy: '올리브·포도·감귤 농업, 관광업 (세계 최대 관광지)',
+      culture: '야외 생활 문화, 시에스타(낮잠), 느긋한 생활 리듬'
+    },
+    issue: {
+      human: '관광 개발로 해안 환경 파괴, 과잉 관개로 수자원 부족',
+      eco: '기후변화로 가뭄 심화, 산불 빈도 급증 (2023년 그리스 대형 산불)',
+      action: '산불 예방 시스템, 물 절약 농법, 지속가능 관광 정책'
+    }
+  }
+];
+
+let currentRegion = null;
+let currentLayer = 'climate';
+let currentPerspective = 'human';
+
+function initRegionList() {
+  const list = document.getElementById('region-list');
+  list.innerHTML = regions.map(r => `
+    <button class="region-card w-full flex items-center gap-3 p-3 bg-gray-50 rounded-xl border-2 border-transparent hover:border-${r.color}-300 text-left"
+            onclick="selectRegion('${r.id}')" id="region-${r.id}">
+      <span class="text-2xl">${r.emoji}</span>
+      <div>
+        <div class="font-bold text-gray-800 text-sm">${r.name}</div>
+        <div class="text-xs text-gray-400">${r.location}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+function selectRegion(regionId) {
+  currentRegion = regions.find(r => r.id === regionId);
+  document.querySelectorAll('.region-card').forEach(el => {
+    el.classList.remove('border-emerald-400', 'border-amber-400', 'border-pink-400', 'border-sky-400', 'border-orange-400', 'bg-emerald-50', 'bg-amber-50', 'bg-pink-50', 'bg-sky-50', 'bg-orange-50');
+    el.classList.add('border-transparent');
+  });
+  const el = document.getElementById(`region-${regionId}`);
+  el.classList.remove('border-transparent');
+  el.classList.add(`border-${currentRegion.color}-400`, `bg-${currentRegion.color}-50`);
+  renderPanel();
+}
+
+function setLayer(layer) {
+  currentLayer = layer;
+  document.querySelectorAll('.layer-tab').forEach(t => {
+    t.classList.remove('active', 'bg-sky-500', 'bg-amber-500', 'bg-emerald-500', 'bg-red-500', 'text-white');
+    t.classList.add('bg-gray-200', 'text-gray-600');
+  });
+  const tab = document.getElementById(`tab-${layer}`);
+  tab.classList.add('active', 'text-white');
+  tab.classList.remove('bg-gray-200', 'text-gray-600');
+  const colors = { climate:'bg-sky-500', terrain:'bg-amber-500', life:'bg-emerald-500', issue:'bg-red-500' };
+  tab.classList.add(colors[layer]);
+  if (currentRegion) renderPanel();
+}
+
+function setPerspective(p) {
+  currentPerspective = p;
+  document.querySelectorAll('.perspective-toggle').forEach(t => t.classList.remove('active'));
+  document.getElementById(`persp-${p}`).classList.add('active');
+  document.getElementById('perspective-desc').textContent = p === 'human'
+    ? '인간의 필요와 편의를 중심으로 자연환경을 바라봅니다.'
+    : '자연 생태계의 가치와 권리를 중심으로 바라봅니다.';
+  if (currentRegion) renderPanel();
+}
+
+function renderPanel() {
+  if (!currentRegion) return;
+  const r = currentRegion;
+  const panel = document.getElementById('info-panel');
+  let html = '';
+
+  if (currentLayer === 'climate') {
+    const c = r.climate;
+    html = `<div class="info-panel">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${r.emoji}</span>
+        <div><h3 class="text-xl font-bold text-gray-900">${r.name} — 기후</h3><span class="text-sm text-gray-400">${r.location}</span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-sky-50 rounded-xl p-3"><div class="text-xs text-sky-500 mb-1">기후 유형</div><div class="font-bold text-sky-800 text-sm">${c.type}</div></div>
+        <div class="bg-red-50 rounded-xl p-3"><div class="text-xs text-red-500 mb-1">기온</div><div class="font-bold text-red-800 text-sm">${c.temp}</div></div>
+        <div class="bg-blue-50 rounded-xl p-3"><div class="text-xs text-blue-500 mb-1">강수량</div><div class="font-bold text-blue-800 text-sm">${c.rain}</div></div>
+        <div class="bg-purple-50 rounded-xl p-3"><div class="text-xs text-purple-500 mb-1">특징</div><div class="font-bold text-purple-800 text-sm">${c.feature}</div></div>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3"><p class="text-sm text-gray-600">💡 <strong>기후가 생활에 미치는 영향:</strong> 기후는 의식주, 농업, 산업, 문화 등 인간 생활의 모든 측면을 결정하는 가장 기본적인 자연 조건입니다.</p></div>
+    </div>`;
+  }
+
+  else if (currentLayer === 'terrain') {
+    const t = r.terrain;
+    html = `<div class="info-panel">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${r.emoji}</span>
+        <div><h3 class="text-xl font-bold text-gray-900">${r.name} — 지형</h3><span class="text-sm text-gray-400">${r.location}</span></div>
+      </div>
+      <div class="space-y-3 mb-4">
+        <div class="bg-amber-50 rounded-xl p-3"><div class="text-xs text-amber-500 mb-1">지형 유형</div><div class="font-bold text-amber-800">${t.type}</div><p class="text-sm text-gray-600 mt-1">${t.feature}</p></div>
+        <div class="bg-orange-50 rounded-xl p-3"><div class="text-xs text-orange-500 mb-1">토양</div><div class="font-bold text-orange-800 text-sm">${t.soil}</div></div>
+        <div class="bg-green-50 rounded-xl p-3"><div class="text-xs text-green-500 mb-1">생물다양성</div><div class="font-bold text-green-800 text-sm">${t.biodiversity}</div></div>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3"><p class="text-sm text-gray-600">💡 <strong>지형과 생활:</strong> 지형은 농업 방식, 교통, 주거 형태를 결정합니다. 평야는 농업에, 산지는 목축에, 해안은 어업에 유리합니다.</p></div>
+    </div>`;
+  }
+
+  else if (currentLayer === 'life') {
+    const l = r.life;
+    html = `<div class="info-panel">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${r.emoji}</span>
+        <div><h3 class="text-xl font-bold text-gray-900">${r.name} — 생활양식</h3><span class="text-sm text-gray-400">${r.location}</span></div>
+      </div>
+      <div class="space-y-3">
+        <div class="bg-blue-50 rounded-xl p-3 flex items-start gap-2"><span class="text-xl">🏠</span><div><div class="font-bold text-gray-800 text-sm">주거</div><p class="text-sm text-gray-600">${l.housing}</p></div></div>
+        <div class="bg-orange-50 rounded-xl p-3 flex items-start gap-2"><span class="text-xl">🍽️</span><div><div class="font-bold text-gray-800 text-sm">음식</div><p class="text-sm text-gray-600">${l.food}</p></div></div>
+        <div class="bg-pink-50 rounded-xl p-3 flex items-start gap-2"><span class="text-xl">👕</span><div><div class="font-bold text-gray-800 text-sm">의복</div><p class="text-sm text-gray-600">${l.clothing}</p></div></div>
+        <div class="bg-green-50 rounded-xl p-3 flex items-start gap-2"><span class="text-xl">💼</span><div><div class="font-bold text-gray-800 text-sm">경제</div><p class="text-sm text-gray-600">${l.economy}</p></div></div>
+        <div class="bg-purple-50 rounded-xl p-3 flex items-start gap-2"><span class="text-xl">🎭</span><div><div class="font-bold text-gray-800 text-sm">문화</div><p class="text-sm text-gray-600">${l.culture}</p></div></div>
+      </div>
+    </div>`;
+  }
+
+  else if (currentLayer === 'issue') {
+    const is = r.issue;
+    html = `<div class="info-panel">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-3xl">${r.emoji}</span>
+        <div><h3 class="text-xl font-bold text-gray-900">${r.name} — 환경문제</h3><span class="text-sm text-gray-400">${r.location}</span></div>
+      </div>
+      ${currentPerspective === 'human' ? `
+        <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 mb-4">
+          <div class="flex items-center gap-2 mb-2"><span class="text-lg">🧑</span><span class="font-bold text-blue-800">인간중심주의 관점</span></div>
+          <p class="text-sm text-gray-700">${is.human}</p>
+        </div>
+      ` : `
+        <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-4">
+          <div class="flex items-center gap-2 mb-2"><span class="text-lg">🌱</span><span class="font-bold text-green-800">생태중심주의 관점</span></div>
+          <p class="text-sm text-gray-700">${is.eco}</p>
+        </div>
+      `}
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+        <div class="font-bold text-amber-800 mb-1 text-sm">🤝 해결 노력</div>
+        <p class="text-sm text-gray-700">${is.action}</p>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3">
+        <p class="text-sm text-gray-600">💡 <strong>관점 전환:</strong> 왼쪽 하단의 '인간중심주의 ↔ 생태중심주의' 버튼을 눌러 같은 문제를 다른 관점으로 비교해보세요!</p>
+      </div>
+    </div>`;
+  }
+
+  panel.innerHTML = html;
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('main').classList.add('animate-fadeInUp');
+}
+
+function showSummary() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+initRegionList();
+</script>
+</body>
+</html>

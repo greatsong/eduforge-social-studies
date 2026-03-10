@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미래 시나리오 빌더 | 통합사회2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .trend-card { transition: all 0.3s ease; cursor: pointer; }
+  .trend-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+  .trend-card.active { box-shadow: 0 0 0 3px rgba(139,92,246,0.4); }
+  .scenario-option { transition: all 0.3s ease; cursor: pointer; }
+  .scenario-option:hover { transform: translateY(-2px); }
+  .gradient-text { background: linear-gradient(135deg, #8B5CF6, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-violet-50 via-white to-cyan-50 min-h-screen">
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-violet-50 text-violet-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회2</span><span class="w-1 h-1 bg-violet-400 rounded-full"></span><span>(5) 미래와 지속가능한 삶</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">🚀 <span class="gradient-text">미래 시나리오 빌더</span></h1>
+    <p class="text-gray-500 text-lg">2050년의 세상은 어떤 모습일까?</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-violet-600 via-purple-600 to-cyan-600 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">🔮</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 2050년, 당신은 몇 살인가요?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        지금 <strong>17세</strong>라면, 2050년에는 <strong>41세</strong>.<br>
+        사회의 <strong>중심 세대</strong>로서 세상을 이끌고 있을 당신에게<br>
+        <strong class="text-yellow-200">AI, 기후변화, 인구감소, 우주개발</strong>은<br>
+        "먼 미래"가 아니라 <strong>"오늘의 현실"</strong>입니다.
+      </p>
+      <button onclick="showMain()" class="px-6 py-3 bg-white text-violet-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        미래 시나리오 만들기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section id="main" class="hidden">
+    <!-- 메가트렌드 -->
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">📡 2050 메가트렌드 (클릭하여 탐색)</h3>
+      <div class="grid md:grid-cols-3 gap-3" id="trend-grid">
+        <!-- JS renders -->
+      </div>
+    </div>
+
+    <!-- 트렌드 상세 -->
+    <div id="trend-detail" class="hidden mb-6">
+      <!-- JS renders -->
+    </div>
+
+    <!-- 시나리오 빌더 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">🔮 나만의 2050 시나리오 만들기</h3>
+      <p class="text-sm text-gray-500 mb-4">각 영역에서 선택하면 당신만의 미래 시나리오가 완성됩니다.</p>
+      <div class="space-y-4" id="builder">
+        <!-- JS renders -->
+      </div>
+      <div class="text-center mt-4">
+        <button onclick="generateScenario()" id="gen-btn" class="px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-bold rounded-xl hover:scale-105 transition-all shadow-lg disabled:opacity-50" disabled>
+          🔮 내 미래 시나리오 생성 →
+        </button>
+      </div>
+    </div>
+
+    <!-- 시나리오 결과 -->
+    <div id="scenario-result" class="hidden mb-6">
+      <!-- JS renders -->
+    </div>
+
+    <div class="text-center mt-6 mb-10">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 미래와 지속가능한 삶 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 미래와 지속가능한 삶</h2>
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-violet-50 rounded-xl p-5 border border-violet-200 text-center">
+          <div class="text-3xl mb-2">🤖</div>
+          <h4 class="font-bold text-violet-800 mb-1">기술 변화</h4>
+          <p class="text-sm text-gray-600">AI, 바이오, 우주 — 기회와 위험 공존</p>
+        </div>
+        <div class="bg-cyan-50 rounded-xl p-5 border border-cyan-200 text-center">
+          <div class="text-3xl mb-2">🌍</div>
+          <h4 class="font-bold text-cyan-800 mb-1">환경 위기</h4>
+          <p class="text-sm text-gray-600">기후변화, 자원 고갈 — 생존의 문제</p>
+        </div>
+        <div class="bg-pink-50 rounded-xl p-5 border border-pink-200 text-center">
+          <div class="text-3xl mb-2">👥</div>
+          <h4 class="font-bold text-pink-800 mb-1">사회 변화</h4>
+          <p class="text-sm text-gray-600">인구감소, 초고령화 — 새로운 사회 구조</p>
+        </div>
+      </div>
+      <div class="bg-gradient-to-r from-violet-50 to-cyan-50 rounded-xl p-5 border border-violet-200">
+        <h4 class="font-bold text-gray-800 mb-2">🔑 지속가능한 미래를 위한 핵심 역량</h4>
+        <div class="grid md:grid-cols-2 gap-2 text-sm">
+          <div class="flex items-start gap-1"><span>🧠</span><span>비판적 사고와 창의력</span></div>
+          <div class="flex items-start gap-1"><span>🤝</span><span>협력과 공감 능력</span></div>
+          <div class="flex items-start gap-1"><span>🌱</span><span>지속가능성 감수성</span></div>
+          <div class="flex items-start gap-1"><span>💻</span><span>디지털 리터러시</span></div>
+          <div class="flex items-start gap-1"><span>🔄</span><span>변화 적응력과 회복력</span></div>
+          <div class="flex items-start gap-1"><span>🌐</span><span>세계 시민 의식</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 2050년의 나에게 쓰는 편지</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">41살의 나에게 — 어떤 세상에서 어떤 사람이 되어있기를 바라나요?</label>
+          <textarea class="w-full h-24 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-violet-400" placeholder="2050년의 나에게..."></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-violet-600 text-white font-bold rounded-xl">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사2-05-01] 미래 사회의 변화 양상을 다양한 측면에서 예측하고 대응 방안을 모색한다.</p>
+    <p>[10통사2-05-02] 지속가능한 미래를 위한 과제를 탐구하고, 세계 시민으로서의 역할을 모색한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const trends = [
+  { id: 'ai', emoji: '🤖', title: 'AI & 자동화', color: 'violet',
+    stats: '2030년까지 현재 직업의 30% 자동화 예상',
+    now: ['ChatGPT (2022) — AI 대중화', '자율주행 시범 운행', 'AI 의사·AI 변호사 등장'],
+    future: ['AGI(범용인공지능) 가능성', '대부분의 반복 업무 AI 대체', '인간-AI 협업 시대'],
+    opportunity: '창의·감성·판단력 중심 직업 부상',
+    risk: '대량 실업, AI 편향, 감시 사회, 자율무기' },
+  { id: 'climate', emoji: '🌡️', title: '기후변화', color: 'red',
+    stats: '2050년까지 1.5°C 제한 실패 시 돌이킬 수 없는 변화',
+    now: ['지구 평균 기온 1.2°C 상승', '극단적 기후 빈발 (폭염, 홍수)', '해수면 상승 가속'],
+    future: ['2050 탄소중립 도전', '기후 난민 2억 명', '식량·물 위기 심화'],
+    opportunity: '재생에너지, 탄소 포집, 순환경제',
+    risk: '기후 임계점 돌파, 생태계 붕괴, 기후 분쟁' },
+  { id: 'population', emoji: '👥', title: '인구구조 변화', color: 'pink',
+    stats: '한국: 2025년 초고령사회 진입 (65세↑ 20%)',
+    now: ['한국 합계출산율 0.72 (세계 최저)', '1인 가구 34%', '고령화 가속'],
+    future: ['2050년 한국 인구 4,300만 (감소)', '생산인구 급감', '지방 소멸 위기'],
+    opportunity: '로봇·AI로 노동력 보완, 이민 정책, 실버경제',
+    risk: '연금·의료 재정 위기, 세대 갈등, 지역 소멸' },
+  { id: 'space', emoji: '🚀', title: '우주 시대', color: 'indigo',
+    stats: '2030년대 화성 유인 탐사 목표',
+    now: ['SpaceX 재사용 로켓', '민간 우주여행 시작', '달 기지 건설 계획'],
+    future: ['화성 식민지', '소행성 자원 채굴', '우주 인터넷'],
+    opportunity: '새로운 자원, 기술 혁신, 인류 생존 보험',
+    risk: '우주 쓰레기, 우주 군사화, 접근 불평등' },
+  { id: 'bio', emoji: '🧬', title: '바이오 혁명', color: 'emerald',
+    stats: '유전자 편집·합성 생물학으로 생명과학 대전환',
+    now: ['mRNA 백신 (코로나 대응)', '유전자 가위 (CRISPR)', '줄기세포 치료'],
+    future: ['맞춤형 의료 (개인 유전체 기반)', '인간 수명 120세?', '합성 식품·배양육'],
+    opportunity: '난치병 치료, 식량 위기 해결',
+    risk: '유전자 차별, 생명윤리, 생물 무기' },
+  { id: 'digital', emoji: '🌐', title: '디지털 전환', color: 'cyan',
+    stats: '메타버스·블록체인·양자컴퓨터로 디지털 대전환',
+    now: ['5G 상용화', '메타버스 플랫폼', 'NFT·블록체인'],
+    future: ['디지털 트윈 (현실의 디지털 복제)', '양자컴퓨터 상용화', '뇌-컴퓨터 인터페이스'],
+    opportunity: '새로운 경제·사회 시스템, 교육 혁신',
+    risk: '디지털 격차, 사이버 보안, 정체성 혼란' }
+];
+
+const builderCategories = [
+  { id: 'tech', label: '🤖 기술', options: [
+    { label: 'AI가 대부분의 일을 한다', tone: 'optimistic' },
+    { label: 'AI와 인간이 협력한다', tone: 'balanced' },
+    { label: 'AI 규제로 발전이 느려진다', tone: 'cautious' }
+  ]},
+  { id: 'env', label: '🌍 환경', options: [
+    { label: '탄소중립 달성, 기후위기 안정화', tone: 'optimistic' },
+    { label: '어느 정도 적응하며 살아간다', tone: 'balanced' },
+    { label: '기후 임계점 돌파, 심각한 위기', tone: 'pessimistic' }
+  ]},
+  { id: 'society', label: '👥 사회', options: [
+    { label: '기본소득으로 불평등 해소', tone: 'optimistic' },
+    { label: '양극화 심화 but 안전망 확충', tone: 'balanced' },
+    { label: '극심한 양극화, 사회 갈등', tone: 'pessimistic' }
+  ]},
+  { id: 'life', label: '🏠 삶의 방식', options: [
+    { label: '원격근무·디지털노마드 보편화', tone: 'optimistic' },
+    { label: '하이브리드 (온·오프라인 병행)', tone: 'balanced' },
+    { label: '전통적 생활 회귀 (디지털 피로)', tone: 'cautious' }
+  ]}
+];
+
+let selectedTrend = null;
+let builderChoices = {};
+
+function renderTrends() {
+  const grid = document.getElementById('trend-grid');
+  grid.innerHTML = trends.map(t => `
+    <button class="trend-card bg-white rounded-xl shadow-lg p-4 text-center border-2 border-transparent"
+            onclick="selectTrend('${t.id}')" id="trend-${t.id}">
+      <div class="text-3xl mb-1">${t.emoji}</div>
+      <h4 class="font-bold text-gray-800 text-sm">${t.title}</h4>
+      <p class="text-xs text-gray-400 mt-1">${t.stats.substring(0, 30)}...</p>
+    </button>
+  `).join('');
+}
+
+function selectTrend(id) {
+  selectedTrend = trends.find(t => t.id === id);
+  document.querySelectorAll('.trend-card').forEach(el => {
+    el.classList.remove('border-violet-400', 'bg-violet-50');
+    el.classList.add('border-transparent');
+  });
+  document.getElementById(`trend-${id}`).classList.remove('border-transparent');
+  document.getElementById(`trend-${id}`).classList.add('border-violet-400', 'bg-violet-50');
+
+  const panel = document.getElementById('trend-detail');
+  panel.classList.remove('hidden');
+  const t = selectedTrend;
+  panel.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-lg p-6 animate-fadeInUp">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-3xl">${t.emoji}</span>
+        <div>
+          <h3 class="text-lg font-bold text-gray-900">${t.title}</h3>
+          <span class="text-xs text-gray-500">${t.stats}</span>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="bg-gray-50 rounded-xl p-3">
+          <div class="font-bold text-sm text-gray-800 mb-1">📍 현재</div>
+          ${t.now.map(n => `<p class="text-xs text-gray-600">• ${n}</p>`).join('')}
+        </div>
+        <div class="bg-violet-50 rounded-xl p-3">
+          <div class="font-bold text-sm text-violet-800 mb-1">🔮 2050</div>
+          ${t.future.map(f => `<p class="text-xs text-gray-600">• ${f}</p>`).join('')}
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-3">
+          <div class="font-bold text-sm text-emerald-800 mb-1">✅ 기회</div>
+          <p class="text-xs text-gray-600">${t.opportunity}</p>
+        </div>
+        <div class="bg-red-50 rounded-xl p-3">
+          <div class="font-bold text-sm text-red-800 mb-1">⚠️ 위험</div>
+          <p class="text-xs text-gray-600">${t.risk}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBuilder() {
+  const builder = document.getElementById('builder');
+  builder.innerHTML = builderCategories.map(cat => `
+    <div>
+      <div class="font-bold text-sm text-gray-800 mb-1">${cat.label}</div>
+      <div class="grid grid-cols-3 gap-2">
+        ${cat.options.map((o, i) => `
+          <button class="scenario-option text-left p-2 bg-gray-50 rounded-lg border-2 border-transparent text-xs hover:border-violet-300"
+                  onclick="selectBuilder('${cat.id}', ${i})" id="builder-${cat.id}-${i}">
+            ${o.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectBuilder(catId, idx) {
+  builderChoices[catId] = idx;
+  builderCategories.forEach(cat => {
+    if (cat.id === catId) {
+      cat.options.forEach((o, i) => {
+        const el = document.getElementById(`builder-${cat.id}-${i}`);
+        if (i === idx) {
+          el.classList.add('border-violet-500', 'bg-violet-50');
+          el.classList.remove('border-transparent');
+        } else {
+          el.classList.remove('border-violet-500', 'bg-violet-50');
+          el.classList.add('border-transparent');
+        }
+      });
+    }
+  });
+  document.getElementById('gen-btn').disabled = Object.keys(builderChoices).length < 4;
+}
+
+function generateScenario() {
+  const choices = builderCategories.map(cat => ({
+    label: cat.label,
+    choice: cat.options[builderChoices[cat.id]].label,
+    tone: cat.options[builderChoices[cat.id]].tone
+  }));
+
+  const optimistic = choices.filter(c => c.tone === 'optimistic').length;
+  const pessimistic = choices.filter(c => c.tone === 'pessimistic').length;
+  let overall = '균형적';
+  if (optimistic >= 3) overall = '낙관적';
+  else if (pessimistic >= 2) overall = '비관적';
+  else if (optimistic >= 2) overall = '희망적';
+
+  const panel = document.getElementById('scenario-result');
+  panel.classList.remove('hidden');
+  panel.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-lg p-6 animate-fadeInUp">
+      <h3 class="text-lg font-bold text-gray-900 mb-2">🔮 당신이 만든 2050 시나리오</h3>
+      <div class="text-center mb-4">
+        <span class="px-3 py-1 bg-violet-100 text-violet-700 rounded-full font-bold text-sm">${overall} 미래</span>
+      </div>
+      <div class="space-y-2 mb-4">
+        ${choices.map(c => `
+          <div class="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+            <span class="font-bold text-xs text-gray-500 w-16">${c.label}</span>
+            <span class="text-sm text-gray-800">${c.choice}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="bg-gradient-to-r from-violet-50 to-cyan-50 rounded-xl p-4 border border-violet-200">
+        <p class="text-sm text-gray-700">💡 <strong>미래는 정해진 것이 아닙니다.</strong> 우리의 선택과 행동이 어떤 시나리오를 현실로 만들지 결정합니다. 지속가능한 미래를 위해 지금 무엇을 할 수 있을지 생각해보세요.</p>
+      </div>
+    </div>
+  `;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('main').classList.add('animate-fadeInUp');
+  renderTrends();
+  renderBuilder();
+}
+
+function showSummary() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

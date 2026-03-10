@@ -1,0 +1,194 @@
+{
+  "title": "통합적 관점 렌즈 (Multi-Lens Viewer)",
+  "target": "고등학교 1학년 통합사회1",
+  "achievement_standards": ["10통사1-01-01", "10통사1-01-02"],
+
+  "hook": {
+    "type": "역설",
+    "content": "같은 커피 한 잔인데, 보는 눈에 따라 완전히 다른 이야기가 된다. 역사학자, 지리학자, 사회학자, 윤리학자에게 커피를 보여주면 각각 뭐라고 할까?",
+    "visual": "4명의 학자 아이콘이 같은 커피잔을 둘러싸고 있는 일러스트, 각자의 말풍선에 전혀 다른 키워드"
+  },
+
+  "sections": [
+    {
+      "id": "intro",
+      "title": "왜 관점이 필요한가?",
+      "emotion": "curiosity",
+      "content": "눈을 감고 코끼리를 만지는 사람들의 비유 → 사회현상도 마찬가지",
+      "interaction": "커피잔 중앙 이미지를 클릭하면 4가지 관점 프리뷰가 돌아가며 나타남"
+    },
+    {
+      "id": "topic_select",
+      "title": "주제 선택",
+      "emotion": "engagement",
+      "topics": [
+        {
+          "id": "coffee",
+          "name": "커피 한 잔의 여행",
+          "icon": "☕",
+          "perspectives": {
+            "temporal": {
+              "label": "시간적 관점",
+              "icon": "⏰",
+              "color": "#3B82F6",
+              "visualization": "타임라인",
+              "content": [
+                {"era": "15세기", "text": "에티오피아에서 염소 목동이 발견"},
+                {"era": "17세기", "text": "유럽 커피하우스 — 시민 토론의 장"},
+                {"era": "19세기", "text": "식민지 플랜테이션 대규모 생산"},
+                {"era": "현재", "text": "스타벅스 36,000개 매장, 글로벌 산업"},
+                {"era": "미래", "text": "기후변화로 재배 가능 지역 50% 감소 전망"}
+              ]
+            },
+            "spatial": {
+              "label": "공간적 관점",
+              "icon": "🌍",
+              "color": "#10B981",
+              "visualization": "세계지도 연결선",
+              "content": [
+                {"region": "에티오피아/콜롬비아/베트남", "role": "원두 재배 (적도 부근)"},
+                {"region": "독일/이탈리아", "role": "로스팅/가공"},
+                {"region": "미국/한국/일본", "role": "소비 (대도시 밀집)"},
+                {"insight": "생산국은 저소득, 소비국은 고소득 → 공간 불균형"}
+              ]
+            },
+            "social": {
+              "label": "사회적 관점",
+              "icon": "👥",
+              "color": "#F59E0B",
+              "visualization": "이해관계자 네트워크",
+              "content": [
+                {"actor": "농부", "concern": "생계, 노동 조건, 기후 위험"},
+                {"actor": "무역상", "concern": "수익, 가격 변동, 국제 규제"},
+                {"actor": "바리스타", "concern": "고용 안정, 최저임금, 감정 노동"},
+                {"actor": "소비자", "concern": "가격, 맛, 편의성, 건강"},
+                {"actor": "정부", "concern": "관세, 무역 정책, 농업 보호"}
+              ]
+            },
+            "ethical": {
+              "label": "윤리적 관점",
+              "icon": "⚖️",
+              "color": "#EF4444",
+              "visualization": "가치 저울/딜레마 카드",
+              "content": [
+                {"dilemma": "공정무역 커피 vs 저가 커피", "values": ["정의/공정", "경제적 합리성"]},
+                {"dilemma": "일회용 컵 vs 텀블러", "values": ["편의", "환경 보호"]},
+                {"dilemma": "커피 농장 아동노동", "values": ["경제적 필요", "아동 인권"]}
+              ]
+            }
+          }
+        },
+        {
+          "id": "smartphone",
+          "name": "스마트폰 속 세계",
+          "icon": "📱",
+          "perspectives": {
+            "temporal": {
+              "label": "시간적 관점",
+              "content": [
+                {"era": "1973", "text": "모토로라, 최초 휴대전화"},
+                {"era": "2007", "text": "아이폰 등장 — 스마트폰 시대 개막"},
+                {"era": "2010s", "text": "SNS·유튜브 대중화, 소통 방식 혁명"},
+                {"era": "현재", "text": "전 세계 67억 대 사용, 일상의 중심"},
+                {"era": "미래", "text": "AI 비서, AR 글래스로 대체?"}
+              ]
+            },
+            "spatial": {
+              "label": "공간적 관점",
+              "content": [
+                {"region": "콩고", "role": "코발트 채굴 (배터리 핵심 원료)"},
+                {"region": "중국/베트남", "role": "부품 조립 (세계의 공장)"},
+                {"region": "미국(실리콘밸리)", "role": "설계, 소프트웨어 개발"},
+                {"insight": "가치사슬이 전 세계에 분산 → 한 나라만의 제품이 아니다"}
+              ]
+            },
+            "social": {
+              "label": "사회적 관점",
+              "content": [
+                {"actor": "광산 노동자", "concern": "위험한 노동 환경, 저임금"},
+                {"actor": "조립 공장 노동자", "concern": "장시간 노동, 건강 문제"},
+                {"actor": "앱 개발자", "concern": "플랫폼 의존, 수익 분배"},
+                {"actor": "10대 사용자", "concern": "중독, 사이버폭력, 정체성"},
+                {"actor": "부모/교사", "concern": "사용 시간 조절, 교육적 활용"}
+              ]
+            },
+            "ethical": {
+              "label": "윤리적 관점",
+              "content": [
+                {"dilemma": "개인정보 수집 vs 맞춤 서비스", "values": ["프라이버시", "편의성"]},
+                {"dilemma": "분쟁 광물 사용 vs 저렴한 제품", "values": ["인권", "경제적 접근성"]},
+                {"dilemma": "알고리즘 추천 vs 정보 편식", "values": ["효율", "다양성"]}
+              ]
+            }
+          }
+        },
+        {
+          "id": "fashion",
+          "name": "패스트패션의 그림자",
+          "icon": "👕",
+          "perspectives": {
+            "temporal": {
+              "label": "시간적 관점",
+              "content": [
+                {"era": "산업혁명", "text": "방직기 발명 → 의류 대량생산 시작"},
+                {"era": "1960s", "text": "기성복 대중화, 패션의 민주화"},
+                {"era": "2000s", "text": "패스트패션 등장 (자라, H&M)"},
+                {"era": "현재", "text": "연간 1,000억 벌 생산, 73%가 매립/소각"},
+                {"era": "미래", "text": "지속가능 패션, 리사이클 소재 확대"}
+              ]
+            },
+            "spatial": {
+              "label": "공간적 관점",
+              "content": [
+                {"region": "방글라데시/캄보디아", "role": "봉제 공장 (저임금 노동)"},
+                {"region": "인도/중국", "role": "원면·합성섬유 생산"},
+                {"region": "유럽/미국/한국", "role": "디자인·마케팅·소비"},
+                {"insight": "가장 싼 가격은 누군가의 희생 위에 성립"}
+              ]
+            },
+            "social": {
+              "label": "사회적 관점",
+              "content": [
+                {"actor": "봉제 노동자", "concern": "저임금, 안전사고(라나플라자)"},
+                {"actor": "패션 브랜드", "concern": "트렌드 속도, 이윤 극대화"},
+                {"actor": "소비자(10대)", "concern": "자기표현, 또래 문화, 가격"},
+                {"actor": "환경단체", "concern": "폐기물, 미세플라스틱, 수질오염"},
+                {"actor": "중고 거래 플랫폼", "concern": "순환경제, 지속가능성"}
+              ]
+            },
+            "ethical": {
+              "label": "윤리적 관점",
+              "content": [
+                {"dilemma": "트렌디한 옷 vs 환경 보호", "values": ["자기표현", "지구 책임"]},
+                {"dilemma": "저가 의류 vs 노동자 권리", "values": ["경제적 접근성", "노동 인권"]},
+                {"dilemma": "과소비 vs 개인 자유", "values": ["소비자 자유", "공동체 책임"]}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "title": "통합적 관점으로 보기",
+      "emotion": "aha",
+      "content": "4개 관점 퍼즐이 합쳐져 완전한 그림이 되는 애니메이션. '하나의 관점만으로는 절대 전체를 볼 수 없다'는 메시지",
+      "visualization": "4개 관점 카드가 퍼즐처럼 맞춰지는 애니메이션",
+      "key_message": "통합적 관점 = 사회현상의 다면적 이해를 위한 필수 도구"
+    },
+    {
+      "id": "activity",
+      "title": "나만의 렌즈 활동",
+      "emotion": "application",
+      "content": "학생이 자유 주제를 입력하고 4가지 관점으로 직접 분석해보는 활동지",
+      "interaction": "텍스트 입력 → 4가지 관점 프레임에 자유롭게 메모 → 저장/출력"
+    }
+  ],
+
+  "summary": {
+    "type": "변환",
+    "content": "처음에는 커피가 그냥 커피였다. 이제 커피 한 잔에서 역사, 세계, 사회, 윤리를 본다. 관점이 바뀌면 세상이 바뀐다."
+  },
+
+  "emotion_flow": ["curiosity", "engagement", "exploration", "exploration", "exploration", "exploration", "aha", "application", "satisfaction"]
+}

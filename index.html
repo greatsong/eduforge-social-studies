@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduForge 통합사회 인터랙티브 교육 자료</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes gradient { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; opacity: 0; }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .animate-gradient { background-size: 200% 200%; animation: gradient 6s ease infinite; }
+  .card { transition: all 0.3s ease; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+  .delay-6 { animation-delay: 0.6s; }
+  .delay-7 { animation-delay: 0.7s; }
+  .delay-8 { animation-delay: 0.8s; }
+  .delay-9 { animation-delay: 0.9s; }
+  .delay-10 { animation-delay: 1.0s; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-blue-50 min-h-screen">
+
+<!-- 히어로 -->
+<header class="relative overflow-hidden">
+  <div class="animate-gradient bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 py-16 px-4">
+    <div class="max-w-5xl mx-auto text-center text-white">
+      <div class="text-6xl mb-4 animate-float">📚</div>
+      <h1 class="text-4xl md:text-5xl font-black mb-3">통합사회 인터랙티브 교육 자료</h1>
+      <p class="text-lg text-white/80 mb-2">고등학교 1학년 | 2022 개정 교육과정</p>
+      <p class="text-sm text-white/60">EduForge — 보이면 이해된다(See to Understand)</p>
+      <div class="flex justify-center gap-4 mt-6">
+        <div class="px-4 py-2 bg-white/10 backdrop-blur rounded-xl text-sm">
+          <span class="font-bold text-yellow-300">10개</span> 인터랙티브 자료
+        </div>
+        <div class="px-4 py-2 bg-white/10 backdrop-blur rounded-xl text-sm">
+          <span class="font-bold text-yellow-300">10개</span> 성취기준 대응
+        </div>
+        <div class="px-4 py-2 bg-white/10 backdrop-blur rounded-xl text-sm">
+          <span class="font-bold text-yellow-300">100%</span> 무설치 실행
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-10">
+
+  <!-- 통합사회1 -->
+  <section class="mb-12">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="px-4 py-1.5 bg-indigo-100 text-indigo-700 rounded-full font-bold text-sm">통합사회1</span>
+      <h2 class="text-2xl font-bold text-gray-900">인간, 사회, 환경의 탐구</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- #1 -->
+      <a href="./integrated-lens/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-1">
+        <div class="h-2 bg-gradient-to-r from-blue-500 to-emerald-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🔍</span>
+            <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-bold">(1) 통합적 관점</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">통합적 관점 렌즈</h3>
+          <p class="text-sm text-gray-500 mb-3">커피 한 잔을 시간적·공간적·사회적·윤리적 관점으로 분석하는 멀티렌즈 뷰어</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-01-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-01-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #2 -->
+      <a href="./happiness-dashboard/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-2">
+        <div class="h-2 bg-gradient-to-r from-amber-500 to-pink-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">😊</span>
+            <span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-bold">(2) 행복</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">행복 조건 대시보드</h3>
+          <p class="text-sm text-gray-500 mb-3">행복의 조건을 선택하고, 시대·지역별 행복관과 비교하는 인터랙티브 대시보드</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-02-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-02-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #3 -->
+      <a href="./climate-life-globe/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-3">
+        <div class="h-2 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🌍</span>
+            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-bold">(3) 자연환경</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">기후-생활 인터랙티브 지구본</h3>
+          <p class="text-sm text-gray-500 mb-3">5개 기후 지역의 생활양식을 기후·지형·생활·환경 레이어로 탐색</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-03-01~03</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #4 -->
+      <a href="./culture-change-sim/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-4">
+        <div class="h-2 bg-gradient-to-r from-violet-500 to-pink-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🎭</span>
+            <span class="px-2 py-0.5 bg-violet-100 text-violet-700 rounded text-xs font-bold">(4) 문화</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">문화 변동 시뮬레이터</h3>
+          <p class="text-sm text-gray-500 mb-3">두 문화를 선택해 접촉시키고, 접변·융합·동화·병존 결과를 시뮬레이션</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-04-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-04-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #5 -->
+      <a href="./neighborhood-timemachine/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-5">
+        <div class="h-2 bg-gradient-to-r from-amber-500 to-red-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🏘️</span>
+            <span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-bold">(5) 생활공간</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">우리 동네 타임머신</h3>
+          <p class="text-sm text-gray-500 mb-3">1960~2040년대 생활공간 변화를 주거·교통·경제·공동체 영역별로 탐색</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-05-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사1-05-02</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 통합사회2 -->
+  <section class="mb-12">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="px-4 py-1.5 bg-rose-100 text-rose-700 rounded-full font-bold text-sm">통합사회2</span>
+      <h2 class="text-2xl font-bold text-gray-900">사회 변화와 공존</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- #6 -->
+      <a href="./human-rights-timeline/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-6">
+        <div class="h-2 bg-gradient-to-r from-indigo-500 to-pink-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">⚖️</span>
+            <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs font-bold">(1) 인권</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">인권 확장 타임라인</h3>
+          <p class="text-sm text-gray-500 mb-3">1세대~4세대 인권의 확장 역사와 대한민국 헌법 기본권 탐색</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-01-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-01-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #7 -->
+      <a href="./justice-scale-sim/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-7">
+        <div class="h-2 bg-gradient-to-r from-red-500 to-amber-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">⚖️</span>
+            <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-bold">(2) 사회정의</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">정의의 저울 시뮬레이터</h3>
+          <p class="text-sm text-gray-500 mb-3">장학금·입학·임금·기후 정의 딜레마를 롤스·노직·왈저 관점으로 분석</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-02-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-02-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #8 -->
+      <a href="./finance-life-planner/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-8">
+        <div class="h-2 bg-gradient-to-r from-emerald-500 to-blue-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">💰</span>
+            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-bold">(3) 시장경제</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">금융 라이프 플래너</h3>
+          <p class="text-sm text-gray-500 mb-3">소비 의사결정 시뮬레이션으로 합리적 경제생활과 지속가능 소비 체험</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-03-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-03-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #9 -->
+      <a href="./world-peace-network/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-9">
+        <div class="h-2 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🌐</span>
+            <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-bold">(4) 세계화</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">세계 평화 네트워크 맵</h3>
+          <p class="text-sm text-gray-500 mb-3">세계 갈등·국제 협력·한반도 평화를 탭별로 탐색하는 네트워크 맵</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-04-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-04-02</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- #10 -->
+      <a href="./future-scenario-builder/" class="card block bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeInUp delay-10">
+        <div class="h-2 bg-gradient-to-r from-violet-500 to-cyan-500"></div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🚀</span>
+            <span class="px-2 py-0.5 bg-violet-100 text-violet-700 rounded text-xs font-bold">(5) 미래</span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-lg mb-1">미래 시나리오 빌더</h3>
+          <p class="text-sm text-gray-500 mb-3">AI·기후·인구 등 메가트렌드를 탐색하고 나만의 2050 시나리오 설계</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-05-01</span>
+            <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]">10통사2-05-02</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 사용법 -->
+  <section class="mb-10">
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">📋 사용 안내</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="text-center">
+          <div class="text-3xl mb-2">🖥️</div>
+          <h4 class="font-bold text-gray-800 text-sm mb-1">바로 실행</h4>
+          <p class="text-xs text-gray-500">별도 설치 없이 웹 브라우저에서 바로 실행됩니다. PC·태블릿 권장.</p>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl mb-2">🎓</div>
+          <h4 class="font-bold text-gray-800 text-sm mb-1">수업 활용</h4>
+          <p class="text-xs text-gray-500">각 자료는 도입(Hook) → 탐색 → 정리 → 활동지 순서로 구성되어 있습니다.</p>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl mb-2">🖨️</div>
+          <h4 class="font-bold text-gray-800 text-sm mb-1">활동지 인쇄</h4>
+          <p class="text-xs text-gray-500">각 자료 마지막에 있는 활동지는 인쇄하여 오프라인에서도 사용 가능합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-gray-900 text-white py-8 px-4">
+  <div class="max-w-5xl mx-auto text-center">
+    <p class="text-lg font-bold mb-1">EduForge — 보이면 이해된다</p>
+    <p class="text-sm text-gray-400 mb-2">AI + 교육 설계 원칙 기반 인터랙티브 교육 자료 생성</p>
+    <p class="text-xs text-gray-500">2022 개정 교육과정 | 고등학교 통합사회1·2 | 10개 성취기준 대응</p>
+    <div class="flex justify-center gap-2 mt-3">
+      <span class="px-2 py-0.5 bg-sky-500/20 text-sky-300 rounded text-xs">Claude Code</span>
+      <span class="px-2 py-0.5 bg-fuchsia-500/20 text-fuchsia-300 rounded text-xs">EduForge</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

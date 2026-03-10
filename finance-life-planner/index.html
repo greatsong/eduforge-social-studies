@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>금융 라이프 플래너 | 통합사회2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .choice-card { transition: all 0.3s ease; cursor: pointer; }
+  .choice-card:hover { transform: translateY(-2px); }
+  .choice-card.selected { box-shadow: 0 0 0 3px rgba(16,185,129,0.4); }
+  .gradient-text { background: linear-gradient(135deg, #10B981, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .bar { transition: width 0.8s ease; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-white to-blue-50 min-h-screen">
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회2</span><span class="w-1 h-1 bg-emerald-400 rounded-full"></span><span>(3) 시장경제와 지속가능발전</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">💰 <span class="gradient-text">금융 라이프 플래너</span></h1>
+    <p class="text-gray-500 text-lg">합리적 경제 생활과 지속가능한 발전을 설계하자</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-emerald-500 via-teal-500 to-blue-500 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">💳</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 월급 300만원, 어떻게 쓸 것인가?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        <strong>같은 월급</strong>이라도 어떻게 관리하느냐에 따라<br>
+        10년 후 <strong class="text-yellow-200">1억 원을 모을 수도, 빚더미에 앉을 수도</strong> 있습니다.<br>
+        합리적 소비, 저축, 투자의 차이를 알아볼까요?
+      </p>
+      <button onclick="showMain()" class="px-6 py-3 bg-white text-emerald-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        경제 시뮬레이션 시작 →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section id="main" class="hidden">
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">📚 시장경제의 핵심 개념</h3>
+      <div class="grid md:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-emerald-500">
+          <div class="text-2xl mb-1">🏪</div>
+          <h4 class="font-bold text-emerald-800 text-sm">시장 경제</h4>
+          <p class="text-xs text-gray-600">수요와 공급이 가격을 결정하는 체제</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-blue-500">
+          <div class="text-2xl mb-1">💡</div>
+          <h4 class="font-bold text-blue-800 text-sm">합리적 선택</h4>
+          <p class="text-xs text-gray-600">비용 대비 편익을 따져 의사결정</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-amber-500">
+          <div class="text-2xl mb-1">⚠️</div>
+          <h4 class="font-bold text-amber-800 text-sm">시장 실패</h4>
+          <p class="text-xs text-gray-600">독점, 외부효과, 공공재 부족</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-rose-500">
+          <div class="text-2xl mb-1">🌱</div>
+          <h4 class="font-bold text-rose-800 text-sm">지속가능 발전</h4>
+          <p class="text-xs text-gray-600">미래 세대를 위한 경제·환경 균형</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 소비 시뮬레이션 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">🛒 소비 의사결정 시뮬레이션</h3>
+      <p class="text-sm text-gray-500 mb-4">각 상황에서 선택을 하고 결과를 확인하세요</p>
+      <div id="sim-panel">
+        <!-- JS renders -->
+      </div>
+    </div>
+
+    <!-- 결과 대시보드 -->
+    <div id="result-dashboard" class="hidden mb-6">
+      <!-- JS renders -->
+    </div>
+
+    <div class="text-center mt-6 mb-10">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-blue-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 경제 개념 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 시장경제와 지속가능한 발전</h2>
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-200">
+          <h4 class="font-bold text-emerald-800 mb-2">🏪 시장 경제의 장단점</h4>
+          <div class="space-y-1 text-sm">
+            <div class="flex items-start gap-1"><span class="text-emerald-500">✅</span><span>효율적 자원 배분</span></div>
+            <div class="flex items-start gap-1"><span class="text-emerald-500">✅</span><span>혁신과 경쟁 촉진</span></div>
+            <div class="flex items-start gap-1"><span class="text-red-500">❌</span><span>빈부격차 심화</span></div>
+            <div class="flex items-start gap-1"><span class="text-red-500">❌</span><span>환경 파괴 (외부 비용)</span></div>
+          </div>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-5 border border-blue-200">
+          <h4 class="font-bold text-blue-800 mb-2">🌱 지속가능 발전 (ESG)</h4>
+          <div class="space-y-1 text-sm">
+            <div class="flex items-start gap-1"><span>🌿</span><span><strong>E</strong>nvironment: 환경 보호</span></div>
+            <div class="flex items-start gap-1"><span>🤝</span><span><strong>S</strong>ocial: 사회적 책임</span></div>
+            <div class="flex items-start gap-1"><span>🏛️</span><span><strong>G</strong>overnance: 투명한 지배구조</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gradient-to-r from-emerald-50 to-blue-50 rounded-xl p-5 border border-emerald-200">
+        <h4 class="font-bold text-gray-800 mb-2">🔑 합리적 경제생활의 원칙</h4>
+        <div class="grid md:grid-cols-3 gap-2 text-sm">
+          <div class="flex items-start gap-1"><span>1️⃣</span><span>기회비용을 고려한 선택</span></div>
+          <div class="flex items-start gap-1"><span>2️⃣</span><span>저축·투자·보험으로 미래 대비</span></div>
+          <div class="flex items-start gap-1"><span>3️⃣</span><span>윤리적·지속가능한 소비</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 나의 경제 생활 계획</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">1. 나의 소비 습관 중 바꾸고 싶은 것은?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder=""></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">2. 지속가능한 소비를 위해 실천할 수 있는 것 3가지</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-emerald-400" placeholder=""></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사2-03-01] 시장경제의 원리와 합리적 경제 생활의 의미를 탐구한다.</p>
+    <p>[10통사2-03-02] 지속가능한 발전의 의미를 이해하고, 실천 방안을 모색한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const simQuestions = [
+  {
+    id: 1, title: '💸 첫 월급 300만원!',
+    situation: '드디어 첫 월급을 받았습니다. 어떻게 쓸까요?',
+    options: [
+      { label: '🎉 전부 쓰기 (명품백 구매!)', score: -2, result: '즉각적 만족은 크지만, 저축 0원. 다음 달 비상금이 없습니다.', type: '충동소비' },
+      { label: '💰 50% 저축 + 50% 생활비', score: 2, result: '매달 150만원 저축 시, 연 5% 복리로 10년 후 약 2,300만원!', type: '균형형' },
+      { label: '📈 70% 저축/투자 + 30% 생활비', score: 3, result: '공격적 저축. 힘들지만 5년 후 목돈 마련 가능.', type: '저축형' },
+      { label: '🎁 친구들에게 한턱!', score: -1, result: '관계는 좋아지지만, 매달 이러면 저축이 어렵습니다.', type: '관계형' }
+    ]
+  },
+  {
+    id: 2, title: '☕ 매일 커피 5,000원',
+    situation: '매일 카페 커피를 마십니다. 한 달 15만원, 1년 180만원입니다.',
+    options: [
+      { label: '☕ 계속 사먹기 (행복 우선!)', score: 0, result: '연 180만원. 10년이면 1,800만원 + 투자수익. 하지만 삶의 질도 중요!', type: '기회비용 무시' },
+      { label: '🏠 회사에서 무료 커피 마시기', score: 2, result: '연 180만원 절약. 10년간 투자하면 약 2,300만원의 가치!', type: '기회비용 고려' },
+      { label: '📊 주 3회만 사먹기', score: 1, result: '적당한 타협. 연 100만원 절약하면서 커피 즐거움도 유지.', type: '합리적 선택' },
+      { label: '☕ 텀블러로 집에서 내려 가기', score: 2, result: '연 160만원 절약 + 일회용 컵 줄이기 = 경제적+환경적 이득!', type: '지속가능 소비' }
+    ]
+  },
+  {
+    id: 3, title: '🏠 전세 vs 월세 vs 매매',
+    situation: '독립을 결심했습니다. 주거 형태를 선택하세요.',
+    options: [
+      { label: '🏢 월세 50만원 (보증금 500만원)', score: 0, result: '초기 비용 적지만, 매달 50만원이 사라집니다. 자산 형성 어려움.', type: '유동성 확보' },
+      { label: '🏠 전세 2억원 (대출 1억)', score: 1, result: '월세보다 유리하지만, 전세사기 위험. 반드시 안전장치 필요!', type: '자산 보전' },
+      { label: '🏗️ 매매 (대출 받아 내 집)', score: 1, result: '자산 형성 가능하지만, 이자 부담+집값 하락 리스크.', type: '자산 투자' },
+      { label: '🤝 공유주택/셰어하우스', score: 2, result: '비용 절감 + 커뮤니티. 지속가능한 주거 모델로 주목!', type: '공유 경제' }
+    ]
+  }
+];
+
+let currentQ = 0;
+let totalScore = 0;
+let answers = [];
+
+function renderQuestion() {
+  if (currentQ >= simQuestions.length) {
+    showResult();
+    return;
+  }
+  const q = simQuestions[currentQ];
+  const panel = document.getElementById('sim-panel');
+  panel.innerHTML = `
+    <div class="animate-fadeInUp">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-bold">${currentQ+1}/${simQuestions.length}</span>
+        <h4 class="font-bold text-gray-900">${q.title}</h4>
+      </div>
+      <p class="text-sm text-gray-600 mb-4">${q.situation}</p>
+      <div class="space-y-2">
+        ${q.options.map((o, i) => `
+          <button class="choice-card w-full text-left p-3 bg-gray-50 rounded-xl border-2 border-transparent hover:border-emerald-300 hover:bg-emerald-50"
+                  onclick="selectAnswer(${i})">
+            <span class="font-bold text-gray-800 text-sm">${o.label}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectAnswer(idx) {
+  const q = simQuestions[currentQ];
+  const o = q.options[idx];
+  totalScore += o.score;
+  answers.push({ question: q.title, choice: o.label, type: o.type, result: o.result, score: o.score });
+
+  const btns = document.querySelectorAll('.choice-card');
+  btns.forEach((b, i) => {
+    if (i === idx) b.classList.add('border-emerald-500', 'bg-emerald-50', 'selected');
+    else b.classList.add('opacity-40');
+    b.disabled = true;
+  });
+
+  const panel = document.getElementById('sim-panel');
+  const resultDiv = document.createElement('div');
+  resultDiv.className = 'mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 animate-fadeInUp';
+  resultDiv.innerHTML = `
+    <div class="flex items-center gap-2 mb-1">
+      <span class="px-2 py-0.5 bg-emerald-200 text-emerald-800 rounded text-xs font-bold">${o.type}</span>
+    </div>
+    <p class="text-sm text-gray-700">${o.result}</p>
+    <button onclick="nextQuestion()" class="mt-3 px-4 py-2 bg-emerald-500 text-white font-bold rounded-lg text-sm hover:bg-emerald-600">
+      ${currentQ < simQuestions.length - 1 ? '다음 질문 →' : '결과 보기 →'}
+    </button>
+  `;
+  panel.appendChild(resultDiv);
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function showResult() {
+  const panel = document.getElementById('sim-panel');
+  panel.innerHTML = '<p class="text-center text-gray-400">시뮬레이션 완료!</p>';
+
+  const dash = document.getElementById('result-dashboard');
+  dash.classList.remove('hidden');
+
+  let type = '균형형';
+  if (totalScore >= 5) type = '알뜰 저축형';
+  else if (totalScore >= 2) type = '합리적 소비형';
+  else if (totalScore >= 0) type = '균형 소비형';
+  else type = '즉흥 소비형';
+
+  dash.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-lg p-6 animate-fadeInUp">
+      <h3 class="text-lg font-bold text-gray-900 mb-4">📊 나의 경제 성향 분석</h3>
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">💰</div>
+        <div class="text-xl font-bold text-emerald-700">${type}</div>
+        <div class="text-sm text-gray-500">총점: ${totalScore}점</div>
+      </div>
+      <div class="space-y-3">
+        ${answers.map((a, i) => `
+          <div class="bg-gray-50 rounded-lg p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-sm text-gray-800">${a.question}</span>
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs">${a.type}</span>
+            </div>
+            <p class="text-xs text-gray-600">${a.choice}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div class="mt-4 bg-gradient-to-r from-emerald-50 to-blue-50 rounded-xl p-4 border border-emerald-200">
+        <p class="text-sm text-gray-700">💡 <strong>핵심:</strong> 합리적 경제생활은 모든 소비를 줄이는 것이 아니라, <strong>기회비용을 고려</strong>하고 <strong>미래를 함께 생각</strong>하는 것입니다. 나의 행복과 지속가능성을 모두 고려하는 균형이 중요합니다.</p>
+      </div>
+    </div>
+  `;
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('main').classList.add('animate-fadeInUp');
+  renderQuestion();
+}
+
+function showSummary() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

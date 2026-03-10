@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인권 확장 타임라인 | 통합사회2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+  * { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes expand { from{width:0} to{width:100%} }
+  @keyframes slide-in { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+  .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .timeline-dot { transition: all 0.3s ease; cursor: pointer; }
+  .timeline-dot:hover { transform: scale(1.3); }
+  .timeline-dot.active { transform: scale(1.4); box-shadow: 0 0 0 4px rgba(99,102,241,0.3); }
+  .right-card { transition: all 0.3s ease; cursor: pointer; }
+  .right-card:hover { transform: translateY(-2px); }
+  .right-card.active { box-shadow: 0 0 0 3px rgba(99,102,241,0.4); }
+  .gradient-text { background: linear-gradient(135deg, #6366F1, #EC4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
+<div id="app" class="max-w-5xl mx-auto px-4 py-6">
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-sm font-medium mb-3">
+      <span>통합사회2</span><span class="w-1 h-1 bg-indigo-400 rounded-full"></span><span>(1) 인권보장과 헌법</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2">⚖️ <span class="gradient-text">인권 확장 타임라인</span></h1>
+    <p class="text-gray-500 text-lg">인권은 어떻게 점점 넓어져 왔을까?</p>
+  </header>
+
+  <!-- HOOK -->
+  <section id="hook" class="mb-10 animate-fadeInUp">
+    <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-2xl p-8 text-white relative overflow-hidden">
+      <div class="absolute top-4 right-4 text-7xl opacity-20 animate-float">⚖️</div>
+      <h2 class="text-2xl font-bold mb-4">🤔 200년 전, "모든 사람은 평등하다"는 말의 뜻은?</h2>
+      <p class="text-lg text-white/90 mb-4 leading-relaxed">
+        1776년 미국 독립선언: <strong>"모든 사람은 평등하게 창조되었다"</strong><br>
+        하지만 그때 "모든 사람"에는 <strong class="text-yellow-200">여성, 흑인, 원주민</strong>은 포함되지 않았습니다.<br>
+        <strong>투표권</strong>도 재산 있는 백인 남성만의 것이었죠.
+      </p>
+      <p class="text-xl font-bold text-yellow-200 mb-4">인권은 처음부터 완성된 게 아니라, 싸워서 확장한 것입니다.</p>
+      <button onclick="showMain()" class="px-6 py-3 bg-white text-indigo-600 font-bold rounded-xl hover:bg-yellow-50 transition-all hover:scale-105 shadow-lg">
+        인권의 역사 탐험하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section id="main" class="hidden">
+    <!-- 타임라인 -->
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">📜 인권 확장의 역사 (클릭하여 탐색)</h3>
+      <div class="relative bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-2 relative">
+          <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-indigo-200 via-purple-300 to-pink-300 rounded -translate-y-1/2"></div>
+          <div class="timeline-dot relative z-10 w-10 h-10 bg-indigo-500 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-lg active" onclick="selectEra(0)">1세대</div>
+          <div class="timeline-dot relative z-10 w-10 h-10 bg-purple-500 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-lg" onclick="selectEra(1)">2세대</div>
+          <div class="timeline-dot relative z-10 w-10 h-10 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-lg" onclick="selectEra(2)">3세대</div>
+          <div class="timeline-dot relative z-10 w-10 h-10 bg-rose-500 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-lg" onclick="selectEra(3)">새로운</div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-1">
+          <span>18~19세기</span><span>20세기 초</span><span>20세기 후반</span><span>21세기</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 세대 정보 패널 -->
+    <div id="gen-panel" class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <!-- JS renders -->
+    </div>
+
+    <!-- 대한민국 헌법 기본권 -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <h3 class="font-bold text-gray-800 mb-3">🇰🇷 대한민국 헌법의 기본권</h3>
+      <p class="text-sm text-gray-500 mb-3">인권이 헌법에 어떻게 반영되었는지 확인해보세요</p>
+      <div class="grid md:grid-cols-2 gap-3" id="rights-grid">
+        <!-- JS renders -->
+      </div>
+    </div>
+
+    <div class="text-center mt-6 mb-10">
+      <button onclick="showSummary()" class="px-8 py-4 bg-gradient-to-r from-indigo-500 to-pink-500 text-white font-bold text-lg rounded-2xl hover:scale-105 transition-all shadow-xl">
+        💡 인권과 헌법 정리하기 →
+      </button>
+    </div>
+  </section>
+
+  <!-- 종합 정리 -->
+  <section id="summary" class="mb-10 hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">💡 인권의 확장과 우리의 역할</h2>
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+      <div class="bg-gradient-to-r from-indigo-50 to-pink-50 rounded-xl p-5 mb-6 border border-indigo-200">
+        <h4 class="font-bold text-gray-800 mb-2">🔑 핵심 정리</h4>
+        <ul class="text-sm text-gray-700 space-y-2">
+          <li>• 인권은 <strong>자유권 → 사회권 → 연대권</strong>으로 확장되어 왔다</li>
+          <li>• 인권의 확장은 <strong>자연스러운 것이 아니라 투쟁의 결과</strong>이다</li>
+          <li>• <strong>헌법</strong>은 인권을 <strong>기본권</strong>으로 보장하는 최고 법규범이다</li>
+          <li>• 인권은 아직 완성되지 않았고, <strong>지금도 확장 중</strong>이다</li>
+        </ul>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
+          <h4 class="font-bold text-indigo-800 mb-2">헌법이 보장하는 것</h4>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">평등권</span>
+            <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">자유권</span>
+            <span class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs">참정권</span>
+            <span class="px-2 py-0.5 bg-pink-100 text-pink-700 rounded text-xs">사회권</span>
+            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs">청구권</span>
+          </div>
+        </div>
+        <div class="bg-pink-50 rounded-xl p-4 border border-pink-200">
+          <h4 class="font-bold text-pink-800 mb-2">아직 논쟁 중인 인권</h4>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 bg-pink-100 text-pink-700 rounded text-xs">디지털 인권</span>
+            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs">환경권 강화</span>
+            <span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs">동물권</span>
+            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs">AI 시대 권리</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+      <h3 class="text-xl font-bold text-gray-900 mb-4">✏️ 나의 인권 감수성 점검</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">1. 인권 역사에서 가장 인상 깊었던 사건과 이유는?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-indigo-400" placeholder=""></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">2. 지금 우리 사회에서 보호가 부족한 인권은 무엇이라고 생각하나요?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-indigo-400" placeholder=""></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1 text-sm">3. 인권 보호를 위해 내가 할 수 있는 일은?</label>
+          <textarea class="w-full h-16 p-3 border-2 border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:border-indigo-400" placeholder=""></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center mt-5">
+        <button onclick="window.print()" class="px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700">🖨️ 인쇄</button>
+        <button onclick="location.reload()" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700">🔄 처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-gray-400 mt-10 pb-6">
+    <p>[10통사2-01-01] 인권의 의미와 변화 양상을 이해하고, 인권이 헌법에 어떻게 반영되어 있는지 분석한다.</p>
+    <p>[10통사2-01-02] 헌법에 보장된 기본권의 내용을 탐구하고, 기본권 제한의 요건과 한계를 분석한다.</p>
+    <p class="mt-2 text-gray-300">EduForge | 보이면 이해된다</p>
+  </footer>
+</div>
+
+<script>
+const generations = [
+  {
+    title: '1세대 인권: 자유권', period: '18~19세기', color: 'indigo', emoji: '🗽',
+    desc: '국가 권력으로부터 개인의 자유를 보호하는 권리',
+    events: [
+      { year: '1215', event: '마그나 카르타 (영국)', detail: '왕의 권력에 제한을 두기 시작 — 인권의 시작점' },
+      { year: '1689', event: '권리장전 (영국)', detail: '의회의 권리 확인, 왕의 자의적 과세·체포 금지' },
+      { year: '1776', event: '미국 독립선언', detail: '"생명, 자유, 행복 추구의 권리" — 하지만 백인 남성만' },
+      { year: '1789', event: '프랑스 인권선언', detail: '"인간은 자유롭고 평등한 권리를 가지고 태어난다"' },
+      { year: '1863', event: '노예해방선언 (미국)', detail: '링컨 대통령, 남부 노예 해방 — 하지만 실질적 평등은 100년 더' }
+    ],
+    rights: ['신체의 자유', '양심·종교의 자유', '표현의 자유', '사생활의 자유', '재산권'],
+    limitation: '자유권만으로는 "배고픈 자유"의 문제 해결 불가'
+  },
+  {
+    title: '2세대 인권: 사회권', period: '20세기 초~중반', color: 'purple', emoji: '🏥',
+    desc: '국가가 적극적으로 보장해야 하는 사회적 기본권',
+    events: [
+      { year: '1917', event: '러시아 혁명', detail: '노동자의 권리, 사회주의적 인권 개념 등장' },
+      { year: '1919', event: '바이마르 헌법 (독일)', detail: '세계 최초로 사회권을 헌법에 명시' },
+      { year: '1920', event: '여성 참정권 (미국)', detail: '수정헌법 19조 — 여성도 투표할 수 있게 됨' },
+      { year: '1948', event: '세계인권선언 (UN)', detail: '30개 조항으로 보편적 인권 선언 — 자유권+사회권 모두 포함' },
+      { year: '1948', event: '대한민국 헌법 제정', detail: '민주공화국 선언, 기본권 보장의 출발점' }
+    ],
+    rights: ['교육받을 권리', '근로의 권리', '건강권', '사회보장 받을 권리', '환경권'],
+    limitation: '국가 재정에 따라 보장 수준 차이 → "복지 국가" 논쟁'
+  },
+  {
+    title: '3세대 인권: 연대권', period: '20세기 후반', color: 'pink', emoji: '🌍',
+    desc: '개인이 아니라 집단·인류 전체의 권리',
+    events: [
+      { year: '1960s', event: '미국 민권운동', detail: '마틴 루터 킹, 인종차별 철폐 운동 — "I have a dream"' },
+      { year: '1960s', event: '아프리카 독립운동', detail: '식민지에서 벗어나 자결권 획득' },
+      { year: '1979', event: '여성차별철폐협약', detail: 'UN, 여성에 대한 모든 형태의 차별 철폐' },
+      { year: '1989', event: '아동권리협약', detail: '18세 미만 아동의 권리 — 대한민국 1991년 비준' },
+      { year: '1992', event: '리우 환경회의', detail: '환경권·발전권을 인권으로 인정' }
+    ],
+    rights: ['발전권', '평화에 대한 권리', '환경권', '자결권', '문화적 권리'],
+    limitation: '국제적 합의는 있으나 강제력 부족 → "선언적 권리" 비판'
+  },
+  {
+    title: '새로운 인권: 디지털 시대', period: '21세기', color: 'rose', emoji: '🤖',
+    desc: '기술 발전이 만들어낸 새로운 인권 과제',
+    events: [
+      { year: '2000s', event: '인터넷 접근권', detail: '인터넷 사용을 기본권으로 인정하는 국가 등장 (핀란드 2010)' },
+      { year: '2016', event: 'EU GDPR', detail: '개인정보보호법 — 잊힐 권리, 데이터 이동권' },
+      { year: '2018', event: '#MeToo 운동', detail: '디지털 시대의 인권 운동 — SNS로 전 세계 확산' },
+      { year: '2020s', event: 'AI와 인권', detail: 'AI 편향, 알고리즘 차별, 딥페이크 — 새로운 인권 위협' },
+      { year: '2024', event: 'EU AI법', detail: '세계 최초 AI 규제법 — AI 시대 인권 보호 시작' }
+    ],
+    rights: ['잊힐 권리', '디지털 접근권', '알고리즘 투명성', '데이터 자기결정권', 'AI 차별 금지'],
+    limitation: '기술 발전 속도 > 법·제도 정비 속도 → 인권 공백 발생'
+  }
+];
+
+const koreanRights = [
+  { name: '평등권', article: '제11조', desc: '모든 국민은 법 앞에 평등하다', color: 'indigo', emoji: '⚖️',
+    detail: '성별, 종교, 사회적 신분에 의한 차별 금지. 사회적 특수계급 불인정.' },
+  { name: '자유권', article: '제12~22조', desc: '신체·양심·종교·표현·학문의 자유', color: 'blue', emoji: '🗽',
+    detail: '체포·구금 시 적법 절차 보장, 영장주의, 양심의 자유, 언론·출판·집회·결사의 자유.' },
+  { name: '참정권', article: '제24~25조', desc: '선거권과 공무담임권', color: 'purple', emoji: '🗳️',
+    detail: '18세 이상 국민의 선거권 (2019년 연령 하향), 공무원 선거·임용될 권리.' },
+  { name: '사회권', article: '제31~36조', desc: '교육·근로·환경·건강·혼인의 권리', color: 'pink', emoji: '🏥',
+    detail: '의무교육 무상, 근로3권(단결·단체교섭·단체행동), 최저임금, 환경권.' },
+  { name: '청구권', article: '제26~30조', desc: '국가에 대해 적극적으로 요구하는 권리', color: 'rose', emoji: '📜',
+    detail: '청원권, 재판청구권, 국가배상청구권, 범죄피해자구조청구권.' },
+  { name: '기본권의 제한', article: '제37조 2항', desc: '국가안보·질서유지·공공복리를 위해 제한 가능', color: 'gray', emoji: '🚫',
+    detail: '법률로써만 제한 가능, 본질적 내용 침해 금지 — "과잉금지의 원칙".' }
+];
+
+let currentGen = 0;
+
+function selectEra(idx) {
+  currentGen = idx;
+  document.querySelectorAll('.timeline-dot').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  renderGenPanel();
+}
+
+function renderGenPanel() {
+  const g = generations[currentGen];
+  const panel = document.getElementById('gen-panel');
+  panel.innerHTML = `
+    <div class="animate-fadeInUp">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-3xl">${g.emoji}</span>
+        <div>
+          <span class="px-2 py-0.5 bg-${g.color}-100 text-${g.color}-700 rounded-full text-xs font-bold">${g.period}</span>
+          <h3 class="text-xl font-bold text-gray-900">${g.title}</h3>
+        </div>
+      </div>
+      <p class="text-sm text-gray-600 mb-4">${g.desc}</p>
+      <div class="space-y-2 mb-4">
+        ${g.events.map((e, i) => `
+          <div class="flex gap-3 items-start p-2 bg-gray-50 rounded-lg" style="animation: slide-in 0.3s ease-out ${i*0.08}s both">
+            <span class="px-2 py-0.5 bg-${g.color}-100 text-${g.color}-700 rounded text-xs font-bold whitespace-nowrap">${e.year}</span>
+            <div>
+              <div class="font-bold text-gray-800 text-sm">${e.event}</div>
+              <div class="text-xs text-gray-500">${e.detail}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="bg-${g.color}-50 rounded-xl p-3 border border-${g.color}-200">
+          <div class="font-bold text-${g.color}-800 text-sm mb-1">📋 이 세대의 핵심 권리</div>
+          <div class="flex flex-wrap gap-1">
+            ${g.rights.map(r => `<span class="px-2 py-0.5 bg-white text-${g.color}-700 rounded text-xs border">${r}</span>`).join('')}
+          </div>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-3 border border-amber-200">
+          <div class="font-bold text-amber-800 text-sm mb-1">⚠️ 한계점</div>
+          <p class="text-xs text-gray-600">${g.limitation}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRightsGrid() {
+  const grid = document.getElementById('rights-grid');
+  grid.innerHTML = koreanRights.map(r => `
+    <div class="right-card bg-${r.color}-50 rounded-xl p-4 border border-${r.color}-200 cursor-pointer" onclick="this.querySelector('.detail').classList.toggle('hidden')">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xl">${r.emoji}</span>
+        <div>
+          <span class="font-bold text-${r.color}-800 text-sm">${r.name}</span>
+          <span class="text-xs text-${r.color}-500 ml-1">${r.article}</span>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600">${r.desc}</p>
+      <div class="detail hidden mt-2 pt-2 border-t border-${r.color}-200">
+        <p class="text-xs text-gray-500">${r.detail}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showMain() {
+  document.getElementById('hook').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('main').classList.add('animate-fadeInUp');
+  renderGenPanel();
+  renderRightsGrid();
+}
+
+function showSummary() {
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('summary').classList.remove('hidden');
+  document.getElementById('summary').classList.add('animate-fadeInUp');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
